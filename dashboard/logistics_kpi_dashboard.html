@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Logistics KPI Dashboard — Executive Overview</title>
+  <style>
+    :root {
+      --bg-canvas: #f3f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy-900: #0f2942;
+      --accent-blue: #0969da;
+      --accent-green: #1a7f37;
+      --accent-green-soft: #dafbe1;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fef3c7;
+      --accent-red: #cf222e;
+      --accent-red-soft: #ffebe9;
+      --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      line-height: 1.45;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Executive Header */
+    .topbar {
+      background: linear-gradient(135deg, #0b2239 0%, #153e66 100%);
+      color: #ffffff;
+      padding-block: 0.9rem;
+      padding-inline: 1.5rem;
+      border-block-end: 3px solid #2f81f7;
+    }
+
+    .topbar-inner {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0.15rem 0 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding-block: 0.3rem;
+      padding-inline: 0.65rem;
+      border-radius: 999px;
+      background-color: rgb(26 127 55 / 0.25);
+      border: 1px solid rgb(74 222 128 / 0.45);
+      color: #dcfce7;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-header {
+      appearance: none;
+      border: 1px solid rgb(255 255 255 / 0.28);
+      background-color: rgb(255 255 255 / 0.12);
+      color: #ffffff;
+      padding-block: 0.4rem;
+      padding-inline: 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-header:hover,
+    .btn-header:focus-visible {
+      background-color: rgb(255 255 255 / 0.22);
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    /* Main Container */
+    .dashboard-main {
+      inline-size: 100%;
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: 1.15rem 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Slicer Control Panel */
+    .slicer-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slicer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .slicer-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-inline-size: 0;
+    }
+
+    .slicer-field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .slicer-field select {
+      inline-size: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .slicer-field select:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 1px;
+    }
+
+    .slicer-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .btn-reset {
+      inline-size: 100%;
+      padding: 0.48rem 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: #ffffff;
+      color: var(--navy-900);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover,
+    .btn-reset:focus-visible {
+      background-color: #eef2ff;
+      border-color: var(--accent-blue);
+    }
+
+    .active-scope-bar {
+      margin-block-start: 0.65rem;
+      padding-block-start: 0.55rem;
+      border-block-start: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-block-start: 3px solid var(--navy-900);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+      min-inline-size: 0;
+    }
+
+    .kpi-card.good { border-block-start-color: var(--accent-green); }
+    .kpi-card.warn { border-block-start-color: var(--accent-amber); }
+    .kpi-card.alert { border-block-start-color: var(--accent-red); }
+    .kpi-card.info { border-block-start-color: var(--accent-blue); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem 0.6rem;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kpi-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .kpi-badge.good { background-color: var(--accent-green-soft); color: var(--accent-green); border-color: #a7f3d0; }
+    .kpi-badge.alert { background-color: var(--accent-red-soft); color: var(--accent-red); border-color: #fecaca; }
+    .kpi-badge.warn { background-color: var(--accent-amber-soft); color: var(--accent-amber); border-color: #fde68a; }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Two-column Dashboard Visual Grid */
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .span-8 { grid-column: span 8; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .span-8, .span-4, .span-6 {
+        grid-column: span 12;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .card-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+
+    .chart-readout {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.55rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    svg.chart-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+    }
+
+    /* Latency Split Progress Visual */
+    .split-bar-track {
+      display: flex;
+      inline-size: 100%;
+      block-size: 28px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+
+    .split-seg-proc {
+      background-color: #f59e0b;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-inline: 0.35rem;
+    }
+
+    .split-seg-trans {
+      background-color: #0f4c81;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-inline: 0.35rem;
+    }
+
+    .split-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-block-end: 0.35rem;
+    }
+
+    .split-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 3px;
+    }
+
+    /* Bar Lists */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .bar-item {
+      display: grid;
+      grid-template-columns: minmax(125px, 175px) 1fr minmax(110px, auto);
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.81rem;
+    }
+
+    .bar-item-label {
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      inline-size: 100%;
+      block-size: 14px;
+      background-color: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+      transition: inline-size 0.2s ease;
+    }
+
+    .bar-item-meta {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Responsive Semantic Tables (Modern Web Guidance pattern) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: 420px;
+      container-type: inline-size;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      scrollbar-gutter: stable;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.83rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: #f1f5f9;
+    }
+
+    th, td {
+      padding: 0.55rem 0.7rem;
+      border-block-end: 1px solid var(--border-subtle);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--navy-900);
+      background-color: #f1f5f9;
+    }
+
+    th.num, td.num {
+      text-align: right;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: #ffffff;
+      font-weight: 700;
+      border-inline-end: 1px solid var(--border-subtle);
+    }
+
+    tbody tr:nth-child(even) td {
+      background-color: #fafcff;
+    }
+
+    tbody tr:nth-child(even) th {
+      background-color: #fafcff;
+    }
+
+    .sort-btn {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .sort-btn:hover {
+      color: var(--accent-blue);
+    }
+
+    @container (width < 600px) {
+      #state-table-wrap table,
+      #state-table-wrap thead,
+      #state-table-wrap tbody,
+      #state-table-wrap tr,
+      #state-table-wrap th,
+      #state-table-wrap td {
+        display: block;
+      }
+
+      #state-table-wrap thead {
+        display: none;
+      }
+
+      #state-table-wrap tr {
+        margin-block-end: 0.85rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+      }
+
+      #state-table-wrap tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background-color: #f1f5f9;
+        text-align: left;
+      }
+
+      #state-table-wrap td {
+        text-align: left;
+      }
+
+      #state-table-wrap table {
+        --label-2: "Region";
+        --label-3: "Eligible Orders";
+        --label-4: "Delayed Orders";
+        --label-5: "OTD Rate (%)";
+        --label-6: "Avg Duration (d)";
+        --label-7: "Avg Delay Late (d)";
+        --label-8: "Avg Review";
+      }
+
+      #state-table-wrap td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; color: var(--ink-secondary); }
+      #state-table-wrap td:nth-child(8)::before { content: var(--label-8) ": "; font-weight: 700; color: var(--ink-secondary); }
+    }
+
+    /* Native Modal Dialog for Definitions & Limitations */
+    dialog#methodology-dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0;
+      max-inline-size: min(760px, 94vw);
+      max-block-size: 86dvb;
+      box-shadow: 0 20px 45px rgb(15 23 42 / 0.25);
+      color: var(--ink-primary);
+    }
+
+    dialog#methodology-dialog::backdrop {
+      background-color: rgb(15 23 42 / 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-head {
+      padding: 0.95rem 1.2rem;
+      background-color: var(--navy-900);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .dialog-body {
+      padding: 1.1rem 1.2rem;
+      overflow-y: auto;
+      max-block-size: calc(86dvb - 64px);
+      font-size: 0.87rem;
+    }
+
+    .dialog-body h3 {
+      margin-block: 0.9rem 0.35rem;
+      color: var(--navy-900);
+      font-size: 0.93rem;
+    }
+
+    .dialog-body ul {
+      margin: 0.25rem 0 0.75rem;
+      padding-inline-start: 1.2rem;
+    }
+
+    .dialog-body li {
+      margin-block-end: 0.3rem;
+    }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-align: center;
+      padding-block-start: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>E-Commerce Delivery &amp; Logistics KPI Dashboard</h1>
+        <p>Page 1: Executive Overview &bull; Olist Brazilian E-Commerce Dataset (Sep 2016 – Oct 2018)</p>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill" id="reconciliation-pill">✓ SQLite Reconciled (12/12 Checks)</span>
+        <button type="button" class="btn-header" id="open-definitions-btn">
+          KPI Definitions &amp; Limitations
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <!-- Interactive Slicer Bar -->
+    <section class="slicer-panel" aria-label="Interactive Dashboard Filters">
+      <div class="slicer-grid">
+        <div class="slicer-field">
+          <label for="filter-start-month">Start Month</label>
+          <select id="filter-start-month"></select>
+        </div>
+        <div class="slicer-field">
+          <label for="filter-end-month">End Month</label>
+          <select id="filter-end-month"></select>
+        </div>
+        <div class="slicer-field">
+          <label for="filter-region">Customer Macro-Region</label>
+          <select id="filter-region">
+            <option value="ALL">All Macro-Regions</option>
+          </select>
+        </div>
+        <div class="slicer-field">
+          <label for="filter-state">Destination State</label>
+          <select id="filter-state">
+            <option value="ALL">All States (27 UFs)</option>
+          </select>
+        </div>
+        <div class="slicer-field">
+          <label for="filter-route">Corridor Type</label>
+          <select id="filter-route">
+            <option value="ALL">All Routes</option>
+            <option value="1">Interstate (Cross-State)</option>
+            <option value="0">Intrastate (Same State)</option>
+          </select>
+        </div>
+        <div class="slicer-field">
+          <label for="filter-tier">Warehouse Processing Tier</label>
+          <select id="filter-tier">
+            <option value="ALL">All SLA Tiers</option>
+          </select>
+        </div>
+        <div class="slicer-actions">
+          <button type="button" class="btn-reset" id="reset-filters-btn">Reset All Filters</button>
+        </div>
+      </div>
+      <div class="active-scope-bar">
+        <span id="scope-summary">Showing full dataset: 99,441 placed orders across 27 Brazilian states.</span>
+        <span>Baseline Benchmark: <strong>91.88% OTD</strong> &bull; Target ROI Uplift: <strong>95.40% (+3.52 pp)</strong></span>
+      </div>
+    </section>
+
+    <!-- KPI Cards Strip -->
+    <section class="kpi-grid" aria-label="Executive KPI Summary">
+      <article class="kpi-card info">
+        <div class="kpi-label">Order Volume (Placed / Eligible)</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-eligible">96,281</span>
+          <span class="kpi-badge" id="kpi-placed-badge">99,441 Placed</span>
+        </div>
+        <div class="kpi-sub" id="kpi-on-time-split">88,459 on-time &bull; 7,822 delayed</div>
+      </article>
+
+      <article class="kpi-card good">
+        <div class="kpi-label">On-Time Delivery (OTD) Rate</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-otd">91.88%</span>
+          <span class="kpi-badge good" id="kpi-otd-delta">Baseline: 91.88%</span>
+        </div>
+        <div class="kpi-sub" id="kpi-delay-rate">8.12% delayed among eligible deliveries</div>
+      </article>
+
+      <article class="kpi-card warn">
+        <div class="kpi-label">Cancellation Rate</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-cancel-rate">1.24%</span>
+          <span class="kpi-badge warn" id="kpi-cancel-cnt">1,234 Canceled</span>
+        </div>
+        <div class="kpi-sub">Denominator: all placed orders in selection</div>
+      </article>
+
+      <article class="kpi-card info">
+        <div class="kpi-label">Mean Delivery Duration</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-duration">12.57 d</span>
+          <span class="kpi-badge" id="kpi-sla-compliance">44.65% &le;48h Dispatch</span>
+        </div>
+        <div class="kpi-sub" id="kpi-stage-split">Processing: 3.23 d &bull; Transit: 9.33 d</div>
+      </article>
+
+      <article class="kpi-card alert">
+        <div class="kpi-label">Avg Delay When Late</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-delay-late">9.55 d</span>
+          <span class="kpi-badge alert" id="kpi-late-count">7,822 Late Orders</span>
+        </div>
+        <div class="kpi-sub">Mean days past promised delivery date</div>
+      </article>
+
+      <article class="kpi-card alert">
+        <div class="kpi-label">Customer Rating Gap (Delay Impact)</div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-rating-gap">-1.73 ★</span>
+          <span class="kpi-badge alert" id="kpi-surge">7.04&times; 1★ Surge</span>
+        </div>
+        <div class="kpi-sub" id="kpi-ratings-sub">On-Time: 4.29 ★ &bull; Delayed: 2.57 ★</div>
+      </article>
+    </section>
+
+    <!-- Primary Row: Monthly Trend + Stage Latency & Processing Tiers -->
+    <section class="charts-row">
+      <article class="card span-8">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Monthly Order Volume &amp; On-Time Delivery Trend</h2>
+            <p class="card-subtitle">Dual-axis monthly progression highlighting Black Friday (Nov 2017) &amp; Feb–Mar 2018 carrier crunch</p>
+          </div>
+          <div class="chart-readout" id="trend-hover-readout">Hover a month bar for exact metrics</div>
+        </div>
+        <div id="monthly-chart-container"></div>
+      </article>
+
+      <article class="card span-4">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">End-to-End Duration Split &amp; Dispatch Tiers</h2>
+            <p class="card-subtitle">Warehouse packaging share vs. carrier transit share</p>
+          </div>
+        </div>
+        <div>
+          <div class="split-legend">
+            <span class="split-legend-item"><span class="legend-dot" style="background:#f59e0b;"></span><span id="seg-proc-label">Warehouse: 3.23d (25.7%)</span></span>
+            <span class="split-legend-item"><span class="legend-dot" style="background:#0f4c81;"></span><span id="seg-trans-label">Carrier: 9.33d (74.3%)</span></span>
+          </div>
+          <div class="split-bar-track" aria-label="Delivery duration stage split">
+            <div class="split-seg-proc" id="seg-proc-bar" style="inline-size: 25.7%;">25.7%</div>
+            <div class="split-seg-trans" id="seg-trans-bar" style="inline-size: 74.3%;">74.3%</div>
+          </div>
+        </div>
+        <h3 style="margin: 0.4rem 0 0.1rem; font-size: 0.85rem; color: var(--navy-900);">OTD Rate by Seller Dispatch Speed</h3>
+        <div class="bar-list" id="tier-bars-container"></div>
+        <h3 style="margin: 0.6rem 0 0.1rem; font-size: 0.85rem; color: var(--navy-900);">Customer Rating Decay (Platform Baseline)</h3>
+        <div class="bar-list" id="decay-bars-container"></div>
+      </article>
+    </section>
+
+    <!-- Secondary Row: Regional Comparison + Status Breakdown / Top Corridors -->
+    <section class="charts-row">
+      <article class="card span-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Top Destination States by Order Volume &amp; OTD%</h2>
+            <p class="card-subtitle">SP (94.10%) vs. RJ congestion (86.50% OTD, 1,664 late orders) &amp; BA long-haul (85.98%)</p>
+          </div>
+        </div>
+        <div class="bar-list" id="state-bars-container"></div>
+      </article>
+
+      <article class="card span-6">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Prioritized Bottlenecks &amp; Operational ROI Targets</h2>
+            <p class="card-subtitle">Week 3 scored issue matrix — combined implementation projects +3.52 pp OTD uplift (95.40%)</p>
+          </div>
+        </div>
+        <div class="bar-list" id="issues-bars-container"></div>
+      </article>
+    </section>
+
+    <!-- Responsive Sortable State Performance Table -->
+    <section class="charts-row">
+      <article class="card span-12">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Destination State Performance Scorecard (Filtered Scope)</h2>
+            <p class="card-subtitle">Click column headers to sort &bull; Minimum sample guardrail flags states with &lt;20 eligible orders</p>
+          </div>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="state-table-caption" class="table-wrapper" id="state-table-wrap">
+          <table>
+            <caption id="state-table-caption">Filtered Brazilian destination state delivery reliability and duration metrics</caption>
+            <thead>
+              <tr>
+                <th><button type="button" class="sort-btn" data-sort="state">State</button></th>
+                <th><button type="button" class="sort-btn" data-sort="region">Macro-Region</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="eligible">Eligible Orders</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="delayed">Delayed Orders</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="otd">OTD Rate (%)</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="dur">Avg Duration (d)</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="delayLate">Avg Delay Late (d)</button></th>
+                <th class="num"><button type="button" class="sort-btn" data-sort="rating">Avg Review</button></th>
+              </tr>
+            </thead>
+            <tbody id="state-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      Project 1: E-Commerce Delivery &amp; Logistics Performance Analysis &bull; Reconciled Star Schema Dashboard Export (<code>src/powerbi_data_model.py</code>) &bull; Lead Analyst: Aman Shakil
+    </footer>
+  </main>
+
+  <!-- Native Dialog Modal for KPI Definitions & Limitations -->
+  <dialog id="methodology-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title">KPI Definitions, Exclusions &amp; Data Limitations</h2>
+      <button type="button" class="btn-header" id="close-definitions-btn">Close</button>
+    </div>
+    <div class="dialog-body">
+      <h3>1. Verified KPI Formulations</h3>
+      <ul>
+        <li><strong>On-Time Delivery (OTD) Rate (91.88%):</strong> <code>is_on_time = 1</code> (88,459) &divide; <code>is_eligible_otd = 1</code> (96,281).</li>
+        <li><strong>Cancellation Rate (1.24%):</strong> Orders with status <code>canceled</code> (625) or <code>unavailable</code> (609) &divide; Total Placed Orders (99,441).</li>
+        <li><strong>Total Delivery Duration (12.57 days):</strong> Purchase timestamp to customer delivery = Warehouse Processing (3.23d, 25.7%) + Carrier Transit (9.33d, 74.3%).</li>
+        <li><strong>Average Delay When Late (9.55 days):</strong> Mean positive variance past <code>order_estimated_delivery_date</code> across the 7,822 delayed eligible orders (Median: 5.81d).</li>
+      </ul>
+
+      <h3>2. Data Integrity &amp; Audit Exclusions</h3>
+      <ul>
+        <li>No raw rows are deleted. Exactly <strong>197 anomalous/incomplete delivered records</strong> (188 inverted timestamps where dispatch preceded purchase or delivery preceded dispatch, 8 delivered orders missing customer delivery timestamps, and 1 missing carrier timestamp) are flagged <code>is_eligible_otd = 0</code> so they cannot bias duration averages or OTD%.</li>
+        <li>Orders with multiple line items (9,803) and multiple reviews (551) are pre-aggregated to <strong>order_id grain</strong> in <code>Fact_Orders</code> to prevent join multiplication.</li>
+      </ul>
+
+      <h3>3. Analytical Limitations &amp; Guardrails</h3>
+      <ul>
+        <li><strong>Absence of Explicit Carrier IDs:</strong> Olist public tables omit third-party carrier names/IDs. Transit metrics reflect total handoff-to-delivery duration across merchant hubs (<code>seller_id</code>) and regional corridors rather than named carriers.</li>
+        <li><strong>Correlation vs. Causation:</strong> Delayed orders show a 7.04&times; surge in 1-star reviews (46.14% vs. 6.55%), which reflects strong association rather than isolated causation (damaged goods or seller service can independently lower scores).</li>
+        <li><strong>Small-Sample Protection:</strong> Cohorts with fewer than 20 eligible orders are flagged in segment tables to prevent percentage distortion.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script src="data/executive_kpis_bundle.js"></script>
+  <script>
+    (function () {
+      const BASELINE_OTD = 91.88;
+      let BUNDLE = window.__LOGISTICS_KPI_BUNDLE__ || null;
+      let CUBE = [];
+      let IDX = {};
+      let sortState = { key: "eligible", asc: false };
+
+      async function ensureBundle() {
+        if (!BUNDLE) {
+          const resp = await fetch("data/executive_kpis_bundle.json");
+          BUNDLE = await resp.json();
+        }
+        BUNDLE.cube_columns.forEach((col, i) => { IDX[col] = i; });
+        CUBE = BUNDLE.cube_rows;
+        initDashboard();
+      }
+
+      const els = {
+        startMonth: document.getElementById("filter-start-month"),
+        endMonth: document.getElementById("filter-end-month"),
+        region: document.getElementById("filter-region"),
+        state: document.getElementById("filter-state"),
+        route: document.getElementById("filter-route"),
+        tier: document.getElementById("filter-tier"),
+        resetBtn: document.getElementById("reset-filters-btn"),
+        scopeSummary: document.getElementById("scope-summary"),
+        openDefBtn: document.getElementById("open-definitions-btn"),
+        closeDefBtn: document.getElementById("close-definitions-btn"),
+        dialog: document.getElementById("methodology-dialog"),
+      };
+
+      function initDashboard() {
+        const months = BUNDLE.months;
+        months.forEach((m) => {
+          els.startMonth.add(new Option(m, m));
+          els.endMonth.add(new Option(m, m));
+        });
+        els.startMonth.value = months[0];
+        els.endMonth.value = months[months.length - 1];
+
+        BUNDLE.regions.forEach((r) => els.region.add(new Option(r, r)));
+        BUNDLE.states.forEach((s) => els.state.add(new Option(s, s)));
+        BUNDLE.processing_tiers.forEach((t) => els.tier.add(new Option(t, t)));
+
+        [els.startMonth, els.endMonth, els.region, els.state, els.route, els.tier].forEach((sel) => {
+          sel.addEventListener("change", renderAll);
+        });
+
+        els.resetBtn.addEventListener("click", () => {
+          els.startMonth.value = months[0];
+          els.endMonth.value = months[months.length - 1];
+          els.region.value = "ALL";
+          els.state.value = "ALL";
+          els.route.value = "ALL";
+          els.tier.value = "ALL";
+          renderAll();
+        });
+
+        document.querySelectorAll(".sort-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.sort;
+            if (sortState.key === key) {
+              sortState.asc = !sortState.asc;
+            } else {
+              sortState = { key, asc: key === "state" || key === "region" };
+            }
+            renderAll();
+          });
+        });
+
+        els.openDefBtn.addEventListener("click", () => els.dialog.showModal());
+        els.closeDefBtn.addEventListener("click", () => els.dialog.close());
+        els.dialog.addEventListener("click", (e) => {
+          if (e.target === els.dialog) els.dialog.close();
+        });
+
+        renderDecayBars();
+        renderIssuesBars();
+        renderAll();
+      }
+
+      function createAcc() {
+        return {
+          placed: 0, delivered: 0, canceled: 0, eligible: 0, on_time: 0, delayed: 0, sla_ok: 0,
+          dur_sum: 0, dur_cnt: 0, proc_sum: 0, proc_cnt: 0, trans_sum: 0, trans_cnt: 0, delay_sum: 0,
+          rev_ot_sum: 0, rev_ot_cnt: 0, rev_ot_1s: 0, rev_dl_sum: 0, rev_dl_cnt: 0, rev_dl_1s: 0,
+        };
+      }
+
+      function addRow(acc, r) {
+        acc.placed += r[IDX.placed];
+        acc.delivered += r[IDX.delivered];
+        acc.canceled += r[IDX.canceled];
+        acc.eligible += r[IDX.eligible];
+        acc.on_time += r[IDX.on_time];
+        acc.delayed += r[IDX.delayed];
+        acc.sla_ok += r[IDX.sla_ok];
+        acc.dur_sum += r[IDX.dur_sum];
+        acc.dur_cnt += r[IDX.dur_cnt];
+        acc.proc_sum += r[IDX.proc_sum];
+        acc.proc_cnt += r[IDX.proc_cnt];
+        acc.trans_sum += r[IDX.trans_sum];
+        acc.trans_cnt += r[IDX.trans_cnt];
+        acc.delay_sum += r[IDX.delay_sum];
+        acc.rev_ot_sum += r[IDX.rev_ot_sum];
+        acc.rev_ot_cnt += r[IDX.rev_ot_cnt];
+        acc.rev_ot_1s += r[IDX.rev_ot_1s];
+        acc.rev_dl_sum += r[IDX.rev_dl_sum];
+        acc.rev_dl_cnt += r[IDX.rev_dl_cnt];
+        acc.rev_dl_1s += r[IDX.rev_dl_1s];
+      }
+
+      function finalizeAcc(a) {
+        const otd = a.eligible > 0 ? (a.on_time / a.eligible) * 100 : 0;
+        const delayRate = a.eligible > 0 ? (a.delayed / a.eligible) * 100 : 0;
+        const cancelRate = a.placed > 0 ? (a.canceled / a.placed) * 100 : 0;
+        const avgDur = a.dur_cnt > 0 ? a.dur_sum / a.dur_cnt : 0;
+        const avgProc = a.proc_cnt > 0 ? a.proc_sum / a.proc_cnt : 0;
+        const avgTrans = a.trans_cnt > 0 ? a.trans_sum / a.trans_cnt : 0;
+        const avgDelayLate = a.delayed > 0 ? a.delay_sum / a.delayed : 0;
+        const slaPct = a.eligible > 0 ? (a.sla_ok / a.eligible) * 100 : 0;
+        const revOt = a.rev_ot_cnt > 0 ? a.rev_ot_sum / a.rev_ot_cnt : 0;
+        const revDl = a.rev_dl_cnt > 0 ? a.rev_dl_sum / a.rev_dl_cnt : 0;
+        const pct1Ot = a.rev_ot_cnt > 0 ? (a.rev_ot_1s / a.rev_ot_cnt) * 100 : 0;
+        const pct1Dl = a.rev_dl_cnt > 0 ? (a.rev_dl_1s / a.rev_dl_cnt) * 100 : 0;
+        const surge = pct1Ot > 0 ? pct1Dl / pct1Ot : 0;
+        const totalRevCnt = a.rev_ot_cnt + a.rev_dl_cnt;
+        const avgRevAll = totalRevCnt > 0 ? (a.rev_ot_sum + a.rev_dl_sum) / totalRevCnt : 0;
+        return {
+          ...a, otd, delayRate, cancelRate, avgDur, avgProc, avgTrans,
+          avgDelayLate, slaPct, revOt, revDl, pct1Ot, pct1Dl, surge, avgRevAll
+        };
+      }
+
+      function renderAll() {
+        const startM = els.startMonth.value <= els.endMonth.value ? els.startMonth.value : els.endMonth.value;
+        const endM = els.endMonth.value >= els.startMonth.value ? els.endMonth.value : els.startMonth.value;
+        const reg = els.region.value;
+        const st = els.state.value;
+        const route = els.route.value;
+        const tier = els.tier.value;
+
+        const tot = createAcc();
+        const byMonth = new Map();
+        const byState = new Map();
+        const byTier = new Map();
+
+        for (let i = 0; i < CUBE.length; i++) {
+          const r = CUBE[i];
+          const ym = r[IDX.purchase_year_month];
+          if (ym < startM || ym > endM) continue;
+          if (reg !== "ALL" && r[IDX.customer_macro_region] !== reg) continue;
+          if (st !== "ALL" && r[IDX.customer_state] !== st) continue;
+          if (route !== "ALL" && String(r[IDX.is_interstate]) !== route) continue;
+          if (tier !== "ALL" && r[IDX.processing_tier] !== tier) continue;
+
+          addRow(tot, r);
+
+          if (!byMonth.has(ym)) byMonth.set(ym, createAcc());
+          addRow(byMonth.get(ym), r);
+
+          const cst = r[IDX.customer_state];
+          if (!byState.has(cst)) {
+            const sAcc = createAcc();
+            sAcc.region = r[IDX.customer_macro_region];
+            byState.set(cst, sAcc);
+          }
+          addRow(byState.get(cst), r);
+
+          const pt = r[IDX.processing_tier];
+          if (!byTier.has(pt)) byTier.set(pt, createAcc());
+          addRow(byTier.get(pt), r);
+        }
+
+        const k = finalizeAcc(tot);
+        updateKPIs(k, startM, endM, reg, st, route, tier, byState.size);
+        renderMonthlyChart(byMonth);
+        renderTierBars(byTier, k);
+        renderStateBarsAndTable(byState);
+      }
+
+      function fmt(num) {
+        return Math.round(num).toLocaleString("en-US");
+      }
+
+      function updateKPIs(k, startM, endM, reg, st, route, tier, stateCnt) {
+        document.getElementById("kpi-eligible").textContent = fmt(k.eligible);
+        document.getElementById("kpi-placed-badge").textContent = `${fmt(k.placed)} Placed`;
+        document.getElementById("kpi-on-time-split").textContent = `${fmt(k.on_time)} on-time • ${fmt(k.delayed)} delayed`;
+
+        document.getElementById("kpi-otd").textContent = k.eligible > 0 ? `${k.otd.toFixed(2)}%` : "N/A";
+        const delta = k.otd - BASELINE_OTD;
+        const deltaBadge = document.getElementById("kpi-otd-delta");
+        if (k.eligible === 0) {
+          deltaBadge.textContent = "No eligible orders";
+          deltaBadge.className = "kpi-badge";
+        } else if (Math.abs(delta) < 0.015 && k.placed === 99441) {
+          deltaBadge.textContent = "Baseline: 91.88%";
+          deltaBadge.className = "kpi-badge good";
+        } else {
+          deltaBadge.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(2)} pp vs Base`;
+          deltaBadge.className = `kpi-badge ${delta >= 0 ? "good" : "alert"}`;
+        }
+        document.getElementById("kpi-delay-rate").textContent = `${k.delayRate.toFixed(2)}% delayed among eligible deliveries`;
+
+        document.getElementById("kpi-cancel-rate").textContent = `${k.cancelRate.toFixed(2)}%`;
+        document.getElementById("kpi-cancel-cnt").textContent = `${fmt(k.canceled)} Canceled`;
+
+        document.getElementById("kpi-duration").textContent = `${k.avgDur.toFixed(2)} d`;
+        document.getElementById("kpi-sla-compliance").textContent = `${k.slaPct.toFixed(2)}% ≤48h SLA`;
+        document.getElementById("kpi-stage-split").textContent = `Processing: ${k.avgProc.toFixed(2)} d • Transit: ${k.avgTrans.toFixed(2)} d`;
+
+        document.getElementById("kpi-delay-late").textContent = k.delayed > 0 ? `${k.avgDelayLate.toFixed(2)} d` : "0.00 d";
+        document.getElementById("kpi-late-count").textContent = `${fmt(k.delayed)} Late Orders`;
+
+        const gap = k.revDl - k.revOt;
+        document.getElementById("kpi-rating-gap").textContent = (k.rev_ot_cnt === 0 || k.rev_dl_cnt === 0) ? "N/A" : `${gap.toFixed(2)} ★`;
+        document.getElementById("kpi-surge").textContent = k.surge > 0 ? `${k.surge.toFixed(2)}× 1★ Surge` : "No late sample";
+        document.getElementById("kpi-ratings-sub").textContent = `On-Time: ${k.revOt.toFixed(2)} ★ • Delayed: ${k.revDl.toFixed(2)} ★`;
+
+        // Stage Split Bar
+        const totalStage = k.avgProc + k.avgTrans;
+        const procPct = totalStage > 0 ? (k.avgProc / totalStage) * 100 : 25.7;
+        const transPct = 100 - procPct;
+        const procBar = document.getElementById("seg-proc-bar");
+        const transBar = document.getElementById("seg-trans-bar");
+        procBar.style.inlineSize = `${Math.max(12, procPct).toFixed(1)}%`;
+        transBar.style.inlineSize = `${Math.min(88, transPct).toFixed(1)}%`;
+        procBar.textContent = `${procPct.toFixed(1)}%`;
+        transBar.textContent = `${transPct.toFixed(1)}%`;
+        document.getElementById("seg-proc-label").textContent = `Warehouse: ${k.avgProc.toFixed(2)}d (${procPct.toFixed(1)}%)`;
+        document.getElementById("seg-trans-label").textContent = `Carrier: ${k.avgTrans.toFixed(2)}d (${transPct.toFixed(1)}%)`;
+
+        const parts = [`${startM} to ${endM}`];
+        if (reg !== "ALL") parts.push(`Region: ${reg}`);
+        if (st !== "ALL") parts.push(`State: ${st}`);
+        if (route !== "ALL") parts.push(route === "1" ? "Interstate" : "Intrastate");
+        if (tier !== "ALL") parts.push(`Tier: ${tier}`);
+        els.scopeSummary.textContent = `Active Scope (${parts.join(" | ")}): ${fmt(k.placed)} placed / ${fmt(k.eligible)} eligible orders across ${stateCnt} state(s).`;
+      }
+
+      function renderMonthlyChart(byMonth) {
+        const container = document.getElementById("monthly-chart-container");
+        const readout = document.getElementById("trend-hover-readout");
+        const rows = Array.from(byMonth.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([ym, acc]) => ({ ym, ...finalizeAcc(acc) }))
+          .filter((d) => d.eligible >= 5 || d.placed >= 5);
+
+        if (!rows.length) {
+          container.innerHTML = "<p style='color:var(--ink-muted);font-size:0.85rem;'>No monthly observations match the selected filters.</p>";
+          return;
+        }
+
+        const W = 760, H = 290;
+        const pad = { top: 24, right: 48, bottom: 52, left: 52 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxVol = Math.max(...rows.map((r) => r.eligible), 100);
+        const minOtd = Math.min(70, Math.floor(Math.min(...rows.filter((r) => r.eligible >= 10).map((r) => r.otd), 75) / 5) * 5);
+        const maxOtd = 100;
+
+        const xStep = plotW / rows.length;
+        const barW = Math.max(8, Math.min(24, xStep * 0.6));
+
+        const yVol = (v) => pad.top + plotH - (v / maxVol) * plotH;
+        const yOtd = (o) => pad.top + plotH - ((Math.max(minOtd, Math.min(maxOtd, o)) - minOtd) / (maxOtd - minOtd)) * plotH;
+
+        let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly order volume and on-time delivery rate chart">`;
+
+        // Gridlines & Left/Right Axis Labels
+        for (let t = 0; t <= 4; t++) {
+          const frac = t / 4;
+          const y = pad.top + plotH * (1 - frac);
+          const volTick = Math.round(maxVol * frac);
+          const otdTick = (minOtd + (maxOtd - minOtd) * frac).toFixed(0);
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" />`;
+          svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${volTick >= 1000 ? (volTick / 1000).toFixed(1) + "k" : volTick}</text>`;
+          svg += `<text x="${W - pad.right + 8}" y="${y + 4}" text-anchor="start" font-size="10.5" fill="#0969da">${otdTick}%</text>`;
+        }
+
+        // Baseline 91.88% line + Top Legend
+        const yBase = yOtd(BASELINE_OTD);
+        svg += `<line x1="${pad.left}" y1="${yBase}" x2="${W - pad.right}" y2="${yBase}" stroke="#1a7f37" stroke-width="1.3" stroke-dasharray="5 4" />`;
+        svg += `<rect x="${pad.left + 8}" y="4" width="12" height="10" rx="2" fill="#bfd7f5" stroke="#6495ed" />`;
+        svg += `<text x="${pad.left + 25}" y="13" font-size="10" fill="#475569">Eligible Orders</text>`;
+        svg += `<circle cx="${pad.left + 120}" cy="9" r="3.5" fill="#0969da" />`;
+        svg += `<text x="${pad.left + 128}" y="13" font-size="10" fill="#0969da">OTD Rate (%)</text>`;
+        svg += `<line x1="${pad.left + 210}" y1="9" x2="${pad.left + 228}" y2="9" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 2" />`;
+        svg += `<text x="${pad.left + 233}" y="13" font-size="10" font-weight="600" fill="#1a7f37">Baseline (91.88%)</text>`;
+
+        const pts = [];
+        rows.forEach((r, idx) => {
+          const cx = pad.left + idx * xStep + xStep / 2;
+          const bh = Math.max(2, (r.eligible / maxVol) * plotH);
+          const bx = cx - barW / 2;
+          const by = pad.top + plotH - bh;
+          const isCrisis = r.eligible >= 50 && r.otd < 86;
+          const barFill = isCrisis ? "#fca5a5" : "#bfd7f5";
+          const barStroke = isCrisis ? "#cf222e" : "#6495ed";
+
+          svg += `<rect class="m-bar" data-idx="${idx}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${barFill}" stroke="${barStroke}" stroke-width="1" style="cursor:pointer"></rect>`;
+
+          if (r.eligible >= 10) {
+            pts.push({ cx, cy: yOtd(r.otd), r });
+          }
+
+          if (rows.length <= 14 || idx % 2 === 0 || r.ym === "2017-11" || r.ym === "2018-03") {
+            svg += `<text x="${cx.toFixed(1)}" y="${H - pad.bottom + 15}" text-anchor="end" transform="rotate(-35 ${cx.toFixed(1)} ${H - pad.bottom + 15})" font-size="9.5" fill="#475569">${r.ym}</text>`;
+          }
+        });
+
+        if (pts.length > 1) {
+          const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+          svg += `<path d="${pathD}" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" />`;
+        }
+
+        pts.forEach((p) => {
+          const dotColor = p.r.otd < 86 ? "#cf222e" : "#0969da";
+          svg += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="3.8" fill="${dotColor}" stroke="#ffffff" stroke-width="1.3" pointer-events="none" />`;
+          if (p.r.ym === "2017-11" || p.r.ym === "2018-03") {
+            svg += `<text x="${p.cx.toFixed(1)}" y="${(p.cy + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#cf222e">${p.r.otd.toFixed(1)}%</text>`;
+          }
+        });
+
+        svg += `<text x="14" y="${pad.top + plotH / 2}" transform="rotate(-90 14 ${pad.top + plotH / 2})" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">Eligible Orders</text>`;
+        svg += `<text x="${W - 10}" y="${pad.top + plotH / 2}" transform="rotate(-90 ${W - 10} ${pad.top + plotH / 2})" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0969da">OTD Rate (%)</text>`;
+        svg += `</svg>`;
+
+        container.innerHTML = svg;
+        readout.textContent = `Showing ${rows.length} months (${rows[0].ym} – ${rows[rows.length - 1].ym})`;
+
+        container.querySelectorAll(".m-bar").forEach((bar) => {
+          bar.addEventListener("mouseenter", () => {
+            const d = rows[Number(bar.dataset.idx)];
+            readout.textContent = `${d.ym}: ${fmt(d.eligible)} eligible | OTD: ${d.otd.toFixed(2)}% | Avg Dur: ${d.avgDur.toFixed(1)}d`;
+          });
+        });
+      }
+
+      function renderTierBars(byTier, overall) {
+        const container = document.getElementById("tier-bars-container");
+        const order = ["Fast (<= 2 Days)", "Moderate (2-4 Days)", "Chronic Lag (> 4 Days)"];
+        const html = order
+          .filter((t) => byTier.has(t))
+          .map((t) => {
+            const d = finalizeAcc(byTier.get(t));
+            const color = d.otd >= 93 ? "#1a7f37" : (d.otd >= 90 ? "#d97706" : "#cf222e");
+            return `
+              <div class="bar-item">
+                <span class="bar-item-label" title="${t}">${t.replace(" (<= 2 Days)", " ≤2d").replace(" (2-4 Days)", " 2–4d").replace(" (> 4 Days)", " >4d")}</span>
+                <div class="bar-track"><div class="bar-fill" style="inline-size:${d.otd.toFixed(1)}%;background:${color};"></div></div>
+                <span class="bar-item-meta">${d.otd.toFixed(1)}% (${fmt(d.eligible)})</span>
+              </div>
+            `;
+          }).join("");
+        container.innerHTML = html || "<span style='color:var(--ink-muted);font-size:0.8rem;'>No data for selected tiers.</span>";
+      }
+
+      function renderDecayBars() {
+        const container = document.getElementById("decay-bars-container");
+        container.innerHTML = BUNDLE.rating_decay.map((r) => {
+          const shortLbl = r.bucket.replace("On-Time / Not Delayed", "On-Time").replace(/^\d+\.\s*/, "");
+          const pctWidth = (r.avg_review / 5.0) * 100;
+          const color = r.avg_review >= 4.0 ? "#1a7f37" : (r.avg_review >= 3.0 ? "#d97706" : "#cf222e");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${shortLbl}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${pctWidth.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${r.avg_review.toFixed(2)}★ | ${r.pct_1star.toFixed(0)}% 1★</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderIssuesBars() {
+        const container = document.getElementById("issues-bars-container");
+        const issues = BUNDLE.prioritized_issues || [];
+        const maxScore = Math.max(...issues.map((i) => Number(i["Priority Score"])), 1);
+        container.innerHTML = issues.map((item) => {
+          const score = Number(item["Priority Score"]);
+          const width = (score / maxScore) * 100;
+          const delayed = Number(item["Delayed Orders"]);
+          const dr = Number(item["Delay Rate (%)"]);
+          const shortName = item["Issue Name"]
+            .replace("Chronic Merchant Dispatch SLA Breaches (>4 Days)", "Dispatch >4d")
+            .replace("Rio de Janeiro (RJ) Interstate Transit Congestion", "RJ Congestion")
+            .replace("Weekend Warehouse Packaging & Dispatch Depot Freeze", "Weekend Freeze")
+            .replace("Northeast Long-Haul Interstate Corridor Bottleneck (Bahia / BA)", "Bahia Corridor")
+            .replace("Bulky Freight & Heavy Category Promised Date Underestimation", "Bulky Freight");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label" title="${item["Issue Name"]}">${item["Issue ID"]}: ${shortName}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${width.toFixed(1)}%;background:#0f4c81;"></div></div>
+              <span class="bar-item-meta">${score.toFixed(1)} | ${fmt(delayed)} (${dr.toFixed(1)}%)</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderStateBarsAndTable(byState) {
+        const rows = Array.from(byState.entries()).map(([state, acc]) => ({
+          state,
+          region: acc.region,
+          ...finalizeAcc(acc),
+        }));
+
+        // Top 8 States Horizontal Bars by Volume
+        const topVol = [...rows].sort((a, b) => b.eligible - a.eligible).slice(0, 8);
+        document.getElementById("state-bars-container").innerHTML = topVol.map((s) => {
+          const color = s.otd >= 92 ? "#1a7f37" : (s.otd >= 88 ? "#d97706" : "#cf222e");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${s.state} (${s.region})</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${s.otd.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${s.otd.toFixed(2)}% | ${fmt(s.delayed)} late</span>
+            </div>
+          `;
+        }).join("") || "<span style='color:var(--ink-muted);font-size:0.8rem;'>No state records match selection.</span>";
+
+        // Sort Table
+        const keyMap = {
+          state: "state",
+          region: "region",
+          eligible: "eligible",
+          delayed: "delayed",
+          otd: "otd",
+          dur: "avgDur",
+          delayLate: "avgDelayLate",
+          rating: "avgRevAll",
+        };
+        const prop = keyMap[sortState.key] || "eligible";
+        document.querySelectorAll("thead th").forEach((th) => th.removeAttribute("aria-sort"));
+        const activeBtn = document.querySelector(`.sort-btn[data-sort="${sortState.key}"]`);
+        if (activeBtn && activeBtn.parentElement) {
+          activeBtn.parentElement.setAttribute("aria-sort", sortState.asc ? "ascending" : "descending");
+        }
+        const sorted = [...rows].sort((a, b) => {
+          const av = a[prop], bv = b[prop];
+          if (typeof av === "string") return sortState.asc ? av.localeCompare(bv) : bv.localeCompare(av);
+          return sortState.asc ? av - bv : bv - av;
+        });
+
+        document.getElementById("state-table-body").innerHTML = sorted.map((s) => {
+          const lowVol = s.eligible < 20 ? ` <span class="kpi-badge warn" title="Small sample (<20 orders)">N&lt;20</span>` : "";
+          const otdBadge = s.otd >= 92 ? "good" : (s.otd < 87 ? "alert" : "warn");
+          return `
+            <tr>
+              <th>${s.state}${lowVol}</th>
+              <td>${s.region}</td>
+              <td class="num">${fmt(s.eligible)}</td>
+              <td class="num">${fmt(s.delayed)}</td>
+              <td class="num"><span class="kpi-badge ${otdBadge}">${s.eligible > 0 ? s.otd.toFixed(2) + "%" : "N/A"}</span></td>
+              <td class="num">${s.dur_cnt > 0 ? s.avgDur.toFixed(2) : "—"}</td>
+              <td class="num">${s.delayed > 0 ? s.avgDelayLate.toFixed(2) : "0.00"}</td>
+              <td class="num">${s.avgRevAll > 0 ? s.avgRevAll.toFixed(2) + " ★" : "—"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      ensureBundle().catch((err) => {
+        console.error("Failed to initialize Logistics KPI Dashboard:", err);
+      });
+    })();
+  </script>
+</body>
+</html>
