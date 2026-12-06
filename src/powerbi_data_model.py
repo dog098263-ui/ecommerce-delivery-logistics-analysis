@@ -21,7 +21,7 @@ if CURRENT_DIR not in sys.path:
     sys.path.append(CURRENT_DIR)
 
 from generate_processed_kpis import generate_processed_datasets
-from kpis import compute_executive_dashboard_kpis, query_executive_kpis
+from kpis import compute_executive_dashboard_kpis, get_db_connection, query_executive_kpis
 
 
 # Official IBGE Macro-Regions for all 27 Brazilian Federative Units (UFs)
@@ -248,7 +248,181 @@ def validate_reconciliation(df: pd.DataFrame, fact_orders: pd.DataFrame) -> Dict
     }
 
 
-def build_olap_cube_bundle(fact_orders: pd.DataFrame, issues_path: str, reconciliation: Dict[str, Any]) -> Dict[str, Any]:
+def compute_extended_page_metrics(
+    fact_orders: pd.DataFrame,
+    source_df: pd.DataFrame,
+    project_root: str,
+) -> Dict[str, Any]:
+    """Compute Page 2-4 diagnostic slices cleanly from Fact_Orders and SQLite."""
+    elig = fact_orders[fact_orders["is_eligible_otd"] == 1].copy()
+
+    # Corridors (N >= 100)
+    elig["corridor"] = elig["seller_state"].astype(str) + " -> " + elig["customer_state"].astype(str)
+    corr = (
+        elig.groupby(["corridor", "seller_state", "customer_state", "is_interstate"])
+        .agg(
+            orders=("order_id", "count"),
+            delayed=("is_delayed", "sum"),
+            avg_proc=("order_processing_time_days", "mean"),
+            avg_trans=("carrier_transit_time_days", "mean"),
+            avg_dur=("total_delivery_duration_days", "mean"),
+            avg_frt=("total_freight_value", "mean"),
+            avg_rev=("review_score", "mean"),
+        )
+        .reset_index()
+    )
+    corr = corr[corr["orders"] >= 100].copy()
+    corr["delay_pct"] = (corr["delayed"] / corr["orders"] * 100).round(2)
+    corr["otd_pct"] = (100.0 - corr["delay_pct"]).round(2)
+    for c in ["avg_proc", "avg_trans", "avg_dur", "avg_frt", "avg_rev"]:
+        corr[c] = corr[c].round(2)
+    top_corridors = corr.sort_values("orders", ascending=False).head(15).to_dict(orient="records")
+
+    # Weekday stats & Friday 2 PM split
+    elig_src = source_df[source_df["is_eligible_otd"] == 1].copy()
+    wk_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    wk = (
+        elig_src.groupby("purchase_weekday")
+        .agg(
+            orders=("order_id", "count"),
+            delayed=("delivery_outcome", lambda s: (s == "delayed").sum()),
+            avg_proc=("order_processing_time_days", "mean"),
+            med_dur=("total_delivery_duration_days", "median"),
+            avg_rev=("review_score", "mean"),
+        )
+        .reindex(wk_order)
+        .reset_index()
+    )
+    wk["delay_pct"] = (wk["delayed"] / wk["orders"] * 100).round(2)
+    for c in ["avg_proc", "med_dur", "avg_rev"]:
+        wk[c] = wk[c].round(2)
+    fri_pre = elig_src[(elig_src["purchase_weekday"] == "Friday") & (elig_src["purchase_hour"] < 14)]
+    fri_post = elig_src[(elig_src["purchase_weekday"] == "Friday") & (elig_src["purchase_hour"] >= 14)]
+    friday_cutoff = {
+        "before_2pm_orders": int(len(fri_pre)),
+        "before_2pm_proc_days": round(float(fri_pre["order_processing_time_days"].mean()), 2),
+        "before_2pm_delay_pct": round(float((fri_pre["delivery_outcome"] == "delayed").mean() * 100), 2),
+        "after_2pm_orders": int(len(fri_post)),
+        "after_2pm_proc_days": round(float(fri_post["order_processing_time_days"].mean()), 2),
+        "after_2pm_delay_pct": round(float((fri_post["delivery_outcome"] == "delayed").mean() * 100), 2),
+    }
+
+    # Black Friday Weekly Surge (Nov-Dec 2017)
+    elig_src["purchase_dt"] = pd.to_datetime(elig_src["order_purchase_timestamp"])
+    bf = elig_src[(elig_src["purchase_dt"] >= "2017-11-01") & (elig_src["purchase_dt"] <= "2017-12-31")].copy()
+    bf["week_start"] = bf["purchase_dt"].dt.to_period("W").apply(lambda p: p.start_time.strftime("%Y-%m-%d"))
+    bf_wk = (
+        bf.groupby("week_start")
+        .agg(
+            orders=("order_id", "count"),
+            delayed=("delivery_outcome", lambda s: (s == "delayed").sum()),
+            avg_proc=("order_processing_time_days", "mean"),
+            avg_dur=("total_delivery_duration_days", "mean"),
+        )
+        .reset_index()
+    )
+    bf_wk["otd_pct"] = (100.0 - bf_wk["delayed"] / bf_wk["orders"] * 100).round(2)
+    bf_wk["avg_proc"] = bf_wk["avg_proc"].round(2)
+    bf_wk["avg_dur"] = bf_wk["avg_dur"].round(2)
+
+    # Weight bands & bulky buffer simulation
+    elig_src["weight_kg"] = elig_src["total_weight_g"] / 1000.0
+    elig_src["weight_band"] = pd.cut(
+        elig_src["weight_kg"],
+        bins=[-0.1, 1, 5, 10, 999],
+        labels=["<=1 kg", "1-5 kg", "5-10 kg", ">10 kg"],
+    )
+    wb = (
+        elig_src.groupby("weight_band", observed=False)
+        .agg(
+            orders=("order_id", "count"),
+            delayed=("delivery_outcome", lambda s: (s == "delayed").sum()),
+            avg_dur=("total_delivery_duration_days", "mean"),
+            avg_frt=("total_freight_value", "mean"),
+            avg_rev=("review_score", "mean"),
+        )
+        .reset_index()
+    )
+    wb["weight_band"] = wb["weight_band"].astype(str)
+    wb["delay_pct"] = (wb["delayed"] / wb["orders"] * 100).round(2)
+    wb["otd_pct"] = (100.0 - wb["delay_pct"]).round(2)
+    for c in ["avg_dur", "avg_frt", "avg_rev"]:
+        wb[c] = wb[c].round(2)
+
+    heavy = elig_src[
+        (elig_src["weight_kg"] > 5.0)
+        | (elig_src["primary_category"].isin(list(BULKY_FREIGHT_CATEGORIES)))
+    ]
+    bulky_sim = {
+        "cohort_orders": int(len(heavy)),
+        "base_delayed": int((heavy["delivery_outcome"] == "delayed").sum()),
+        "base_otd_pct": round(float((heavy["delivery_outcome"] == "on_time").mean() * 100), 2),
+        "plus3d_otd_pct": round(float((1 - (heavy["delay_days"] > 3.0).mean()) * 100), 2),
+        "plus4d_otd_pct": round(float((1 - (heavy["delay_days"] > 4.0).mean()) * 100), 2),
+        "plus5d_otd_pct": round(float((1 - (heavy["delay_days"] > 5.0).mean()) * 100), 2),
+    }
+
+    # Shipping limit date SLA benchmarks from SQLite
+    db_path = os.path.join(project_root, "data", "interim", "logistics.db")
+    conn = get_db_connection(db_path)
+    try:
+        items_lim = pd.read_sql_query(
+            "SELECT order_id, seller_id, MIN(shipping_limit_date) AS shipping_limit_date "
+            "FROM raw_order_items GROUP BY order_id",
+            conn,
+        )
+    finally:
+        conn.close()
+
+    sla_df = elig_src.merge(items_lim[["order_id", "shipping_limit_date"]], on="order_id", how="left")
+    disp_dt = pd.to_datetime(sla_df["order_delivered_carrier_date"], errors="coerce")
+    lim_dt = pd.to_datetime(sla_df["shipping_limit_date"], errors="coerce")
+    sla_df["is_breached"] = disp_dt > lim_dt
+    sla_summary = []
+    for breached_flag, label in [(False, "Compliant (<= Deadline)"), (True, "Breached (> Deadline)")]:
+        sub = sla_df[sla_df["is_breached"] == breached_flag]
+        del_pct = round(float((sub["delivery_outcome"] == "delayed").mean() * 100), 2)
+        sla_summary.append({
+            "segment": label,
+            "orders": int(len(sub)),
+            "delayed": int((sub["delivery_outcome"] == "delayed").sum()),
+            "delay_pct": del_pct,
+            "otd_pct": round(100.0 - del_pct, 2),
+            "avg_rev": round(float(sub["review_score"].mean()), 2),
+        })
+
+    # Top 50 Hubs Summary
+    valid_hubs = sla_df.dropna(subset=["seller_id"]).groupby("seller_id").agg(
+        dispatches=("order_id", "count"),
+        breaches=("is_breached", "sum"),
+        delayed_deliveries=("delivery_outcome", lambda s: (s == "delayed").sum()),
+        avg_proc=("order_processing_time_days", "mean"),
+    ).reset_index()
+    top50 = valid_hubs.sort_values("dispatches", ascending=False).head(50).copy()
+    top50["sla_pct"] = ((1 - top50["breaches"] / top50["dispatches"]) * 100).round(2)
+    top50["avg_proc"] = top50["avg_proc"].round(2)
+    top50["seller_short"] = top50["seller_id"].str[:8] + "..."
+
+    return {
+        "top_corridors": top_corridors,
+        "weekday_stats": wk.to_dict(orient="records"),
+        "friday_cutoff": friday_cutoff,
+        "black_friday_weekly": bf_wk.to_dict(orient="records"),
+        "weight_bands": wb.to_dict(orient="records"),
+        "bulky_buffer_sim": bulky_sim,
+        "shipping_sla_summary": sla_summary,
+        "top_hubs_best": top50.sort_values("sla_pct", ascending=False).head(5)[["seller_short", "dispatches", "sla_pct", "avg_proc"]].to_dict(orient="records"),
+        "top_hubs_worst": top50.sort_values("sla_pct", ascending=True).head(5)[["seller_short", "dispatches", "sla_pct", "avg_proc"]].to_dict(orient="records"),
+    }
+
+
+def build_olap_cube_bundle(
+    fact_orders: pd.DataFrame,
+    source_df: pd.DataFrame,
+    issues_path: str,
+    reconciliation: Dict[str, Any],
+    project_root: str,
+) -> Dict[str, Any]:
     """Create a compact additive OLAP cube JSON powering the accessible interactive dashboard."""
     work = fact_orders.copy()
     elig_mask = work["is_eligible_otd"] == 1
@@ -380,6 +554,8 @@ def build_olap_cube_bundle(fact_orders: pd.DataFrame, issues_path: str, reconcil
     if os.path.exists(issues_path):
         prioritized_issues = pd.read_csv(issues_path).to_dict(orient="records")
 
+    extended = compute_extended_page_metrics(fact_orders, source_df, project_root)
+
     return {
         "metadata": {
             "dataset": "Olist Brazilian E-Commerce Public Dataset (2016-2018)",
@@ -403,6 +579,7 @@ def build_olap_cube_bundle(fact_orders: pd.DataFrame, issues_path: str, reconcil
         "rating_decay": decay_rows,
         "top_delayed_categories": top_delayed_cats,
         "prioritized_issues": prioritized_issues,
+        **extended,
     }
 
 
@@ -431,7 +608,7 @@ def run_powerbi_data_model(project_root: str) -> Dict[str, Any]:
     dash_data_dir = os.path.join(project_root, "dashboard", "data")
     os.makedirs(dash_data_dir, exist_ok=True)
     issues_path = os.path.join(project_root, "reports", "prioritized_issue_list.csv")
-    bundle = build_olap_cube_bundle(fact_orders, issues_path, reconciliation)
+    bundle = build_olap_cube_bundle(fact_orders, df, issues_path, reconciliation, project_root)
 
     bundle_path = os.path.join(dash_data_dir, "executive_kpis_bundle.json")
     with open(bundle_path, "w", encoding="utf-8") as f:
