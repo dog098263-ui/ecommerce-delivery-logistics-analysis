@@ -118,6 +118,86 @@
       outline-offset: 2px;
     }
 
+    /* Page Navigation Bar (4-Page Operational View) */
+    .page-nav-bar {
+      background-color: #ffffff;
+      border-block-end: 1px solid var(--border-subtle);
+      padding-inline: 1.5rem;
+    }
+
+    .page-nav-inner {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+    }
+
+    .page-nav-btn {
+      appearance: none;
+      position: relative;
+      flex: none;
+      border: 0;
+      background: none;
+      padding: 0.72rem 1rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .page-nav-btn:hover {
+      color: var(--navy-900);
+      background-color: var(--bg-subtle);
+    }
+
+    .page-nav-btn[aria-current="page"] {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .page-nav-btn[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent-blue);
+    }
+
+    .dashboard-page {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .dashboard-page[hidden] {
+      display: none;
+    }
+
+    .pill-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .pill-toggle-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-toggle-btn[aria-pressed="true"] {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+
     /* Main Container */
     .dashboard-main {
       inline-size: 100%;
@@ -318,12 +398,14 @@
     }
 
     .span-8 { grid-column: span 8; }
-    .span-4 { grid-column: span 4; }
+    .span-7 { grid-column: span 7; }
     .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
     .span-12 { grid-column: span 12; }
 
     @media (max-width: 1024px) {
-      .span-8, .span-4, .span-6 {
+      .span-8, .span-7, .span-6, .span-5, .span-4 {
         grid-column: span 12;
       }
     }
@@ -507,7 +589,7 @@
     }
 
     th, td {
-      padding: 0.55rem 0.7rem;
+      padding: 0.48rem 0.55rem;
       border-block-end: 1px solid var(--border-subtle);
       text-align: left;
       white-space: nowrap;
@@ -674,7 +756,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>E-Commerce Delivery &amp; Logistics KPI Dashboard</h1>
-        <p>Page 1: Executive Overview &bull; Olist Brazilian E-Commerce Dataset (Sep 2016 – Oct 2018)</p>
+        <p>4-Page Interactive Suite &bull; Olist Brazilian E-Commerce Dataset (Sep 2016 – Oct 2018)</p>
       </div>
       <div class="header-actions">
         <span class="status-pill" id="reconciliation-pill">✓ SQLite Reconciled (12/12 Checks)</span>
@@ -685,7 +767,17 @@
     </div>
   </header>
 
+  <nav class="page-nav-bar" aria-label="Dashboard Pages">
+    <div class="page-nav-inner">
+      <button type="button" class="page-nav-btn" data-page="page-1" aria-current="page">1. Executive Overview</button>
+      <button type="button" class="page-nav-btn" data-page="page-2">2. Seller &amp; Dispatch SLA</button>
+      <button type="button" class="page-nav-btn" data-page="page-3">3. Regional &amp; Corridors</button>
+      <button type="button" class="page-nav-btn" data-page="page-4">4. Delay Diagnostics &amp; CX</button>
+    </div>
+  </nav>
+
   <main class="dashboard-main">
+    <div id="page-1" class="dashboard-page">
     <!-- Interactive Slicer Bar -->
     <section class="slicer-panel" aria-label="Interactive Dashboard Filters">
       <div class="slicer-grid">
@@ -879,6 +971,148 @@
         </div>
       </article>
     </section>
+    </div>
+
+    <!-- Page 2: Seller & Dispatch SLA Diagnostics -->
+    <div id="page-2" class="dashboard-page" hidden>
+      <section class="kpi-grid" aria-label="Warehouse SLA KPIs">
+        <article class="kpi-card good">
+          <div class="kpi-label">Seller &le;48h SLA Compliance Rate</div>
+          <div class="kpi-value-row"><span class="kpi-value">44.65%</span><span class="kpi-badge good">42,990 Fast Orders</span></div>
+          <div class="kpi-sub">94.88% OTD vs. 85.93% for Chronic Lag (&gt;4d)</div>
+        </article>
+        <article class="kpi-card alert">
+          <div class="kpi-label">Shipping Deadline Breach Rate</div>
+          <div class="kpi-value-row"><span class="kpi-value">9.04%</span><span class="kpi-badge alert">8,707 Breached</span></div>
+          <div class="kpi-sub">24.44% customer delay rate (3.76&times; vs 6.50% compliant)</div>
+        </article>
+        <article class="kpi-card warn">
+          <div class="kpi-label">Top Hub vs. Low-Compliance Hubs</div>
+          <div class="kpi-value-row"><span class="kpi-value">99.40%</span><span class="kpi-badge warn">3 Hubs &lt;75% SLA</span></div>
+          <div class="kpi-sub">#1 hub proves high volume co-exists with 99.4% SLA discipline</div>
+        </article>
+      </section>
+      <section class="charts-row">
+        <article class="card span-6">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Deadline Compliance vs. Customer Delay Incidence</h2>
+              <p class="card-subtitle">Exceeding seller shipping_limit_date erodes promise buffer and spikes delays 3.76&times;</p>
+            </div>
+          </div>
+          <div class="bar-list" id="p2-sla-bars"></div>
+        </article>
+        <article class="card span-6">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Warehouse Dispatch Tier Breakdown</h2>
+              <p class="card-subtitle">Chronic Lag (&gt;4d) affects 24,990 eligible orders with 7.31d avg dispatch time</p>
+            </div>
+          </div>
+          <div class="bar-list" id="p2-tier-bars"></div>
+        </article>
+      </section>
+      <section class="charts-row">
+        <article class="card span-6">
+          <div class="card-header"><div><h2 class="card-title">Top 5 Compliant Merchant Hubs (Top 50 by Volume)</h2><p class="card-subtitle">Model warehouse partners setting &gt;99% dispatch benchmarks</p></div></div>
+          <div tabindex="0" role="region" aria-label="Top Compliant Hubs" class="table-wrapper">
+            <table><thead><tr><th>Seller ID (Prefix)</th><th class="num">Dispatches</th><th class="num">SLA %</th><th class="num">Mean Proc (d)</th></tr></thead><tbody id="p2-best-hubs"></tbody></table>
+          </div>
+        </article>
+        <article class="card span-6">
+          <div class="card-header"><div><h2 class="card-title">Bottom 5 Compliance Hubs (Top 50 by Volume)</h2><p class="card-subtitle">Primary targets for 48-hour SLA enforcement &amp; automated cutoff audits</p></div></div>
+          <div tabindex="0" role="region" aria-label="Bottom Compliant Hubs" class="table-wrapper">
+            <table><thead><tr><th>Seller ID (Prefix)</th><th class="num">Dispatches</th><th class="num">SLA %</th><th class="num">Mean Proc (d)</th></tr></thead><tbody id="p2-worst-hubs"></tbody></table>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Page 3: Regional Logistics & Corridors -->
+    <div id="page-3" class="dashboard-page" hidden>
+      <section class="kpi-grid" aria-label="Regional Corridor KPIs">
+        <article class="kpi-card good">
+          <div class="kpi-label">Intrastate Corridors (Same State)</div>
+          <div class="kpi-value-row"><span class="kpi-value">93.93%</span><span class="kpi-badge good">34,639 Orders</span></div>
+          <div class="kpi-sub">Median duration: 6.56 d &bull; Avg freight: R$ 15.45</div>
+        </article>
+        <article class="kpi-card warn">
+          <div class="kpi-label">Interstate Corridors (Cross-State)</div>
+          <div class="kpi-value-row"><span class="kpi-value">90.72%</span><span class="kpi-badge warn">61,642 Orders</span></div>
+          <div class="kpi-sub">Median duration: 12.80 d &bull; Avg freight: R$ 26.90</div>
+        </article>
+        <article class="kpi-card alert">
+          <div class="kpi-label">Flagship Bottleneck: SP &rarr; RJ</div>
+          <div class="kpi-value-row"><span class="kpi-value">15.52% Late</span><span class="kpi-badge alert">1,264 Late Orders</span></div>
+          <div class="kpi-sub">2.4&times; higher late rate than SP &rarr; MG (6.36%) at similar range</div>
+        </article>
+      </section>
+      <section class="charts-row">
+        <article class="card span-5" style="grid-column: span 5;">
+          <div class="card-header"><div><h2 class="card-title">Brazilian Macro-Region Reliability</h2><p class="card-subtitle">South &amp; Southeast lead at ~92.5–92.9% while Northeast lags at 85.66%</p></div></div>
+          <div class="bar-list" id="p3-region-bars"></div>
+        </article>
+        <article class="card span-7" style="grid-column: span 7;">
+          <div class="card-header"><div><h2 class="card-title">Top 15 Origin &rarr; Destination Corridors (N &ge; 100)</h2><p class="card-subtitle">SP&rarr;RJ, SP&rarr;BA, and SP&rarr;ES show sharp interstate delay spikes</p></div></div>
+          <div tabindex="0" role="region" aria-label="Top Shipping Corridors" class="table-wrapper">
+            <table><thead><tr><th>Corridor</th><th class="num">Orders</th><th class="num">Delayed</th><th class="num">Delay %</th><th class="num">Avg Dur (d)</th><th class="num">Avg Freight</th><th class="num">Rating</th></tr></thead><tbody id="p3-corridors-body"></tbody></table>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Page 4: Delay Diagnostics & Customer Experience -->
+    <div id="page-4" class="dashboard-page" hidden>
+      <section class="kpi-grid" aria-label="Customer Experience & Temporal KPIs">
+        <article class="kpi-card alert">
+          <div class="kpi-label">Rating Decay Cliff (4–7d Late)</div>
+          <div class="kpi-value-row"><span class="kpi-value">2.32 ★</span><span class="kpi-badge alert">53.02% 1-Star</span></div>
+          <div class="kpi-sub">Drops from 4.29 ★ (On-Time) &amp; 3.77 ★ (1–3d Late)</div>
+        </article>
+        <article class="kpi-card warn">
+          <div class="kpi-label">Friday &ge;2:00 PM Checkout Lag</div>
+          <div class="kpi-value-row"><span class="kpi-value">4.47 d</span><span class="kpi-badge warn">7,633 Orders</span></div>
+          <div class="kpi-sub">+1.69 d warehouse delay vs Tuesday morning (2.78 d)</div>
+        </article>
+        <article class="kpi-card good">
+          <div class="kpi-label">Heavy/Bulky Buffer Simulation</div>
+          <div class="kpi-value-row"><span class="kpi-value" id="p4-sim-otd">94.58%</span><span class="kpi-badge good" id="p4-sim-badge">+3.37 pp Uplift</span></div>
+          <div class="kpi-sub" id="p4-sim-sub">With +4d checkout buffer on 14,011 bulky orders</div>
+        </article>
+      </section>
+      <section class="charts-row">
+        <article class="card span-6">
+          <div class="card-header"><div><h2 class="card-title">Weekday Packaging Freeze Effect</h2><p class="card-subtitle">Mean warehouse processing duration by purchase weekday</p></div></div>
+          <div class="bar-list" id="p4-weekday-bars"></div>
+        </article>
+        <article class="card span-6">
+          <div class="card-header">
+            <div><h2 class="card-title">Heavy/Bulky Freight Weight Tiers &amp; Buffer Toggle</h2><p class="card-subtitle">Select a promise buffer to preview OTD recovery on Heavy/Bulky SKUs</p></div>
+            <div class="pill-toggle-group" role="group" aria-label="Dynamic Buffer Options">
+              <button type="button" class="pill-toggle-btn" data-buf="0">Base (0d)</button>
+              <button type="button" class="pill-toggle-btn" data-buf="3">+3 Days</button>
+              <button type="button" class="pill-toggle-btn" data-buf="4" aria-pressed="true">+4 Days</button>
+              <button type="button" class="pill-toggle-btn" data-buf="5">+5 Days</button>
+            </div>
+          </div>
+          <div class="bar-list" id="p4-weight-bars"></div>
+        </article>
+      </section>
+      <section class="charts-row">
+        <article class="card span-6">
+          <div class="card-header"><div><h2 class="card-title">Black Friday Nov 2017 Surge &amp; Recovery</h2><p class="card-subtitle">3-week backlog clearing cycle following Nov 20 peak (80.62% OTD)</p></div></div>
+          <div tabindex="0" role="region" aria-label="Black Friday Weekly Table" class="table-wrapper">
+            <table><thead><tr><th>Week Start</th><th class="num">Orders</th><th class="num">Delayed</th><th class="num">OTD %</th><th class="num">Mean Proc (d)</th><th class="num">Mean Dur (d)</th></tr></thead><tbody id="p4-bf-body"></tbody></table>
+          </div>
+        </article>
+        <article class="card span-6">
+          <div class="card-header"><div><h2 class="card-title">Top 10 Highest-Delay Product Categories (N &ge; 100)</h2><p class="card-subtitle">Categories driving elevated lateness and customer review friction</p></div></div>
+          <div tabindex="0" role="region" aria-label="Top Delayed Product Categories" class="table-wrapper">
+            <table><thead><tr><th>Category</th><th class="num">Orders</th><th class="num">Delayed</th><th class="num">Delay %</th><th class="num">Avg Dur (d)</th><th class="num">Avg Review</th></tr></thead><tbody id="p4-cats-body"></tbody></table>
+          </div>
+        </article>
+      </section>
+    </div>
 
     <footer class="footer-note">
       Project 1: E-Commerce Delivery &amp; Logistics Performance Analysis &bull; Reconciled Star Schema Dashboard Export (<code>src/powerbi_data_model.py</code>) &bull; Lead Analyst: Aman Shakil
@@ -996,6 +1230,181 @@
         renderDecayBars();
         renderIssuesBars();
         renderAll();
+        setupPageNav();
+        renderPage2();
+        renderPage3();
+        renderPage4();
+      }
+
+      function setupPageNav() {
+        const navBtns = document.querySelectorAll(".page-nav-btn");
+        const pages = document.querySelectorAll(".dashboard-page");
+        navBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.dataset.page;
+            navBtns.forEach((b) => {
+              if (b === btn) b.setAttribute("aria-current", "page");
+              else b.removeAttribute("aria-current");
+            });
+            pages.forEach((pg) => {
+              pg.hidden = pg.id !== targetId;
+            });
+          });
+        });
+
+        document.querySelectorAll(".pill-toggle-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".pill-toggle-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+            btn.setAttribute("aria-pressed", "true");
+            updateBulkySimCard(Number(btn.dataset.buf));
+          });
+        });
+      }
+
+      function renderPage2() {
+        const sla = BUNDLE.shipping_sla_summary || [];
+        document.getElementById("p2-sla-bars").innerHTML = sla.map((s) => {
+          const color = s.delay_pct > 15 ? "#cf222e" : "#0969da";
+          const width = Math.min(100, s.delay_pct * 3.5);
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${s.segment}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${width.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${s.delay_pct.toFixed(2)}% late | ${fmt(s.orders)}</span>
+            </div>
+          `;
+        }).join("");
+
+        const tiers = new Map();
+        CUBE.forEach((r) => {
+          const pt = r[IDX.processing_tier];
+          if (!tiers.has(pt)) tiers.set(pt, createAcc());
+          addRow(tiers.get(pt), r);
+        });
+        const tierOrder = ["Fast (<= 2 Days)", "Moderate (2-4 Days)", "Chronic Lag (> 4 Days)"];
+        document.getElementById("p2-tier-bars").innerHTML = tierOrder.filter((t) => tiers.has(t)).map((t) => {
+          const d = finalizeAcc(tiers.get(t));
+          const color = d.otd >= 93 ? "#1a7f37" : (d.otd >= 90 ? "#d97706" : "#cf222e");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${t}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${d.otd.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${d.otd.toFixed(2)}% OTD | ${d.avgProc.toFixed(2)}d proc</span>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("p2-best-hubs").innerHTML = (BUNDLE.top_hubs_best || []).map((h) => `
+          <tr><th><code>${h.seller_short}</code></th><td class="num">${fmt(h.dispatches)}</td><td class="num"><span class="kpi-badge good">${h.sla_pct.toFixed(2)}%</span></td><td class="num">${h.avg_proc.toFixed(2)}</td></tr>
+        `).join("");
+
+        document.getElementById("p2-worst-hubs").innerHTML = (BUNDLE.top_hubs_worst || []).map((h) => `
+          <tr><th><code>${h.seller_short}</code></th><td class="num">${fmt(h.dispatches)}</td><td class="num"><span class="kpi-badge alert">${h.sla_pct.toFixed(2)}%</span></td><td class="num">${h.avg_proc.toFixed(2)}</td></tr>
+        `).join("");
+      }
+
+      function renderPage3() {
+        const regMap = new Map();
+        CUBE.forEach((r) => {
+          const reg = r[IDX.customer_macro_region];
+          if (!regMap.has(reg)) regMap.set(reg, createAcc());
+          addRow(regMap.get(reg), r);
+        });
+        const regRows = Array.from(regMap.entries()).map(([reg, acc]) => ({ reg, ...finalizeAcc(acc) })).sort((a, b) => b.otd - a.otd);
+        document.getElementById("p3-region-bars").innerHTML = regRows.map((r) => {
+          const color = r.otd >= 92 ? "#1a7f37" : (r.otd >= 89 ? "#d97706" : "#cf222e");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${r.reg}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${r.otd.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${r.otd.toFixed(2)}% | ${r.avgDur.toFixed(1)}d</span>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("p3-corridors-body").innerHTML = (BUNDLE.top_corridors || []).map((c) => {
+          const badge = c.delay_pct > 12 ? "alert" : (c.delay_pct > 8 ? "warn" : "good");
+          return `
+            <tr>
+              <th>${c.corridor}</th>
+              <td class="num">${fmt(c.orders)}</td>
+              <td class="num">${fmt(c.delayed)}</td>
+              <td class="num"><span class="kpi-badge ${badge}">${c.delay_pct.toFixed(2)}%</span></td>
+              <td class="num">${c.avg_dur.toFixed(2)}</td>
+              <td class="num">R$ ${c.avg_frt.toFixed(2)}</td>
+              <td class="num">${c.avg_rev.toFixed(2)} ★</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function updateBulkySimCard(bufDays) {
+        const sim = BUNDLE.bulky_buffer_sim || {};
+        let val = sim.base_otd_pct;
+        if (bufDays === 3) val = sim.plus3d_otd_pct;
+        if (bufDays === 4) val = sim.plus4d_otd_pct;
+        if (bufDays === 5) val = sim.plus5d_otd_pct;
+        const delta = val - sim.base_otd_pct;
+        document.getElementById("p4-sim-otd").textContent = `${val.toFixed(2)}%`;
+        document.getElementById("p4-sim-badge").textContent = bufDays === 0 ? "Baseline (0d)" : `+${delta.toFixed(2)} pp Uplift`;
+        document.getElementById("p4-sim-sub").textContent = `With +${bufDays}d checkout buffer on ${fmt(sim.cohort_orders)} Heavy/Bulky orders`;
+      }
+
+      function renderPage4() {
+        const wk = BUNDLE.weekday_stats || [];
+        document.getElementById("p4-weekday-bars").innerHTML = wk.map((w) => {
+          const pct = Math.min(100, (w.avg_proc / 5.0) * 100);
+          const color = w.avg_proc >= 3.8 ? "#cf222e" : (w.avg_proc >= 3.2 ? "#d97706" : "#1a7f37");
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${w.purchase_weekday}</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${pct.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${w.avg_proc.toFixed(2)}d proc | ${w.delay_pct.toFixed(1)}% late</span>
+            </div>
+          `;
+        }).join("");
+
+        const wb = BUNDLE.weight_bands || [];
+        document.getElementById("p4-weight-bars").innerHTML = wb.map((w) => {
+          const color = w.delay_pct >= 10 ? "#cf222e" : (w.delay_pct >= 8.2 ? "#d97706" : "#1a7f37");
+          const width = Math.min(100, w.delay_pct * 7.5);
+          return `
+            <div class="bar-item">
+              <span class="bar-item-label">${w.weight_band} (${fmt(w.orders)})</span>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${width.toFixed(1)}%;background:${color};"></div></div>
+              <span class="bar-item-meta">${w.delay_pct.toFixed(2)}% late | R$ ${w.avg_frt.toFixed(0)}</span>
+            </div>
+          `;
+        }).join("");
+        updateBulkySimCard(4);
+
+        document.getElementById("p4-bf-body").innerHTML = (BUNDLE.black_friday_weekly || []).map((b) => {
+          const badge = b.otd_pct < 86 ? "alert" : (b.otd_pct < 92 ? "warn" : "good");
+          return `
+            <tr>
+              <th>${b.week_start}</th>
+              <td class="num">${fmt(b.orders)}</td>
+              <td class="num">${fmt(b.delayed)}</td>
+              <td class="num"><span class="kpi-badge ${badge}">${b.otd_pct.toFixed(2)}%</span></td>
+              <td class="num">${b.avg_proc.toFixed(2)}</td>
+              <td class="num">${b.avg_dur.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("p4-cats-body").innerHTML = (BUNDLE.top_delayed_categories || []).map((c) => {
+          const badge = c.delay_pct >= 11 ? "alert" : (c.delay_pct >= 9.5 ? "warn" : "good");
+          return `
+            <tr>
+              <th>${c.primary_category}</th>
+              <td class="num">${fmt(c.orders)}</td>
+              <td class="num">${fmt(c.delayed)}</td>
+              <td class="num"><span class="kpi-badge ${badge}">${c.delay_pct.toFixed(2)}%</span></td>
+              <td class="num">${c.avg_dur.toFixed(2)}</td>
+              <td class="num">${c.avg_rev.toFixed(2)} ★</td>
+            </tr>
+          `;
+        }).join("");
       }
 
       function createAcc() {
