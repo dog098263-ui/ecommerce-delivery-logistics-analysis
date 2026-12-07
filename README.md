@@ -74,8 +74,12 @@ ecommerce_logistics_analysis/
 │   ├── powerbi_cx_ratings_spec.md       # Dashboard Page 4 technical specification
 │   ├── final_operational_improvement_report.md # Final Operational Improvement Report
 │   ├── Final_Operational_Improvement_Report.pdf # Executive PDF Final Report
+│   ├── internship_report.md             # Formal Internship Capstone Report (Markdown)
+│   ├── Internship_Report.docx           # Editable Formal Internship Report (Word)
+│   ├── Internship_Report.pdf            # Print-Ready Formal Internship Report (7-Page PDF)
 │   ├── final_presentation_deck.md       # 10-Slide Executive Presentation Markdown & Notes
 │   ├── Final_Presentation_Deck.pdf      # 10-Slide 16:9 Widescreen Presentation PDF
+│   ├── Internship_Presentation.pptx     # Editable 12-Slide PowerPoint Deck (with Notes)
 │   ├── week2_team_plan.md / week3_team_plan.md / week4_team_plan.md
 │   └── figures/                         # All publication-ready charts & dashboard visuals
 ├── .gitignore
@@ -126,5 +130,5 @@ python3 src/generate_week3_visualizations.py
 ```
 
 * **Open the 4-Page Interactive Dashboard**: Double-click [`dashboard/logistics_kpi_dashboard.html`](dashboard/logistics_kpi_dashboard.html) in any modern browser.
-* **Read the Final Operational Improvement Report**: [`reports/Final_Operational_Improvement_Report.pdf`](reports/Final_Operational_Improvement_Report.pdf) or [`reports/final_operational_improvement_report.md`](reports/final_operational_improvement_report.md).
-* **View the Final 10-Slide Presentation Deck**: [`reports/Final_Presentation_Deck.pdf`](reports/Final_Presentation_Deck.pdf) or [`reports/final_presentation_deck.md`](reports/final_presentation_deck.md).
+* **Read the Internship & Operational Reports**: [`reports/Internship_Report.docx`](reports/Internship_Report.docx) | [`reports/Internship_Report.pdf`](reports/Internship_Report.pdf) | [`reports/Final_Operational_Improvement_Report.pdf`](reports/Final_Operational_Improvement_Report.pdf)
+* **Present the Final Slide Deck**: [`reports/Internship_Presentation.pptx`](reports/Internship_Presentation.pptx) | [`reports/Final_Presentation_Deck.pdf`](reports/Final_Presentation_Deck.pdf)
