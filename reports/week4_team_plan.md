@@ -56,7 +56,7 @@ Day 5 (Fri, Dec 04): Final Dashboard Validation, QA Verification, README & Pull 
 * **Daily Plan**:
   * **Day 1**: Create `notebooks/04_regional_dashboard_prep.ipynb` and prepare geographical dimension tables with regional lat/long coordinates.
   * **Day 2**: Implement Page 3 visual components:
-    * Brazil State Map / Heatmap colored by On-Time Delivery Rate (highlighting RJ at 13.33% delay rate and North/Northeast states >15–20%).
+    * Brazil State Map / Heatmap colored by On-Time Delivery Rate (highlighting RJ at 13.50% delay rate and North/Northeast states >15–20%).
     * Top 10 Inter-State Corridors Bar Chart (Origin SP to Destination RJ, MG, PR, BA, RS) showing volume vs. delay rate.
     * Freight Cost vs. Transit Duration scatter plot by distance band (<250 km, 250–500 km, 500–1000 km, 1000+ km).
   * **Day 3**: Configure interactive cross-filtering: clicking a destination state filters the origin seller states and average transit duration.

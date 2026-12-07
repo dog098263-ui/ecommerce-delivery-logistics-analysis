@@ -9,6 +9,12 @@ import sys
 import pandas as pd
 import numpy as np
 
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
+from kpis import aggregate_by_segment
+
 
 def generate_processed_datasets(project_root: str):
     interim_path = os.path.join(project_root, "data", "interim", "logistics_analytical_dataset.csv")
@@ -62,7 +68,7 @@ def generate_processed_datasets(project_root: str):
     kpi_df.to_csv(out_kpi, index=False)
     print(f"✓ Validated KPI dataset created: {out_kpi} ({len(kpi_df):,} rows)")
 
-    # 4. Export segment summary table
+    # 4. Export segment summary table using shared KPI aggregation logic
     segments = []
     dimensions = [
         ("customer_state", "Destination State"),
@@ -73,29 +79,9 @@ def generate_processed_datasets(project_root: str):
         ("processing_tier", "Warehouse Processing Tier")
     ]
     for dim, label in dimensions:
-        agg = kpi_df.groupby(dim).agg(
-            total_orders=("order_id", "count"),
-            delivered_orders=("is_delivered", "sum"),
-            canceled_orders=("is_canceled", "sum"),
-            eligible_otd=("is_eligible_otd", "sum"),
-            on_time_orders=("delivery_outcome", lambda x: (x == "on_time").sum()),
-            avg_processing_days=("order_processing_time_days", "mean"),
-            avg_transit_days=("carrier_transit_time_days", "mean"),
-            avg_delivery_days=("total_delivery_duration_days", "mean"),
-            avg_delay_when_late=("delay_days", lambda x: x[x > 0].mean()),
-            avg_review_score=("review_score", "mean")
-        ).reset_index()
-
-        agg = agg[agg["total_orders"] >= 20].copy()
+        agg = aggregate_by_segment(kpi_df, dim, min_orders=20).sort_values(dim).copy()
         agg["dimension_type"] = label
         agg["segment_value"] = agg[dim].astype(str)
-        agg["otd_rate_pct"] = (agg["on_time_orders"] / agg["eligible_otd"].replace(0, np.nan) * 100).round(2)
-        agg["cancellation_rate_pct"] = (agg["canceled_orders"] / agg["total_orders"] * 100).round(2)
-        agg["avg_processing_days"] = agg["avg_processing_days"].round(2)
-        agg["avg_transit_days"] = agg["avg_transit_days"].round(2)
-        agg["avg_delivery_days"] = agg["avg_delivery_days"].round(2)
-        agg["avg_delay_when_late"] = agg["avg_delay_when_late"].round(2)
-        agg["avg_review_score"] = agg["avg_review_score"].round(2)
 
         cols = [
             "dimension_type", "segment_value", "total_orders", "otd_rate_pct", "cancellation_rate_pct",

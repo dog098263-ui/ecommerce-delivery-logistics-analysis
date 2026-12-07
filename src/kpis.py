@@ -218,29 +218,48 @@ def aggregate_by_segment(
 ) -> pd.DataFrame:
     """
     Pandas-based multi-dimensional segment aggregator with sample-size thresholding.
+    Matches SQL governance rules: OTD and duration metrics evaluate eligible orders only.
     """
-    grouped = df.groupby(dimension_col).agg(
+    all_agg = df.groupby(dimension_col).agg(
         total_orders=("order_id", "count"),
         delivered_orders=("is_delivered", "sum"),
         canceled_orders=("is_canceled", "sum"),
         eligible_otd_orders=("is_eligible_otd", "sum"),
-        on_time_orders=("delivery_outcome", lambda x: (x == "on_time").sum()),
-        avg_delivery_days=("total_delivery_duration_days", "mean"),
-        median_delivery_days=("total_delivery_duration_days", "median"),
-        avg_processing_days=("order_processing_time_days", "mean"),
-        avg_transit_days=("carrier_transit_time_days", "mean"),
         avg_review_score=("review_score", "mean")
     ).reset_index()
 
-    # Filter by minimum sample size
-    grouped = grouped[grouped["total_orders"] >= min_orders].copy()
+    # Filter by minimum sample size before joining eligible-order metrics
+    grouped = all_agg[all_agg["total_orders"] >= min_orders].copy()
+
+    elig_df = df[df["is_eligible_otd"] == 1]
+    if elig_df.empty:
+        for col in ["on_time_orders", "avg_delivery_days", "median_delivery_days", "avg_processing_days", "avg_transit_days", "avg_delay_when_late"]:
+            grouped[col] = 0 if col == "on_time_orders" else np.nan
+    else:
+        elig_agg = elig_df.groupby(dimension_col).agg(
+            on_time_orders=("delivery_outcome", lambda x: (x == "on_time").sum()),
+            avg_delivery_days=("total_delivery_duration_days", "mean"),
+            median_delivery_days=("total_delivery_duration_days", "median"),
+            avg_processing_days=("order_processing_time_days", "mean"),
+            avg_transit_days=("carrier_transit_time_days", "mean")
+        ).reset_index()
+        grouped = grouped.merge(elig_agg, on=dimension_col, how="left")
+        grouped["on_time_orders"] = grouped["on_time_orders"].fillna(0).astype(int)
+
+        late_df = elig_df[elig_df["delivery_outcome"] == "delayed"]
+        if late_df.empty:
+            grouped["avg_delay_when_late"] = np.nan
+        else:
+            late_agg = late_df.groupby(dimension_col).agg(
+                avg_delay_when_late=("delay_days", "mean")
+            ).reset_index()
+            grouped = grouped.merge(late_agg, on=dimension_col, how="left")
 
     # Calculate derived rates
     grouped["otd_rate_pct"] = (grouped["on_time_orders"] / grouped["eligible_otd_orders"].replace(0, np.nan) * 100).round(2)
     grouped["cancellation_rate_pct"] = (grouped["canceled_orders"] / grouped["total_orders"] * 100).round(2)
-    grouped["avg_delivery_days"] = grouped["avg_delivery_days"].round(2)
-    grouped["median_delivery_days"] = grouped["median_delivery_days"].round(2)
-    grouped["avg_review_score"] = grouped["avg_review_score"].round(2)
+    for col in ["avg_delivery_days", "median_delivery_days", "avg_processing_days", "avg_transit_days", "avg_delay_when_late", "avg_review_score"]:
+        grouped[col] = grouped[col].round(2)
 
     return grouped.sort_values("total_orders", ascending=False)
 

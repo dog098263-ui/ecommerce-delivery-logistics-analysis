@@ -14,9 +14,9 @@ Building upon the baseline KPI engine from Week 2, Week 3 executed a **deeper di
 By integrating quantitative impact across order volumes, delay severity, revenue at risk, and customer satisfaction degradation, we constructed a **Business-Weighted Prioritized Issue Matrix**.
 
 ### Top 3 Operational Gaps Identified
-1. **Rio de Janeiro (RJ) Regional Bottleneck**: 12,852 orders affected, generating **1,713 delayed orders** and over **21,900 lost transit days**. RJ customers experience a satisfaction penalty of $-0.26$ stars compared to the national average.
-2. **Weekend Packaging & Dispatch Freeze**: Orders placed on Friday and Saturday (25,016 orders) experience **+0.95 days of additional processing latency** compared to Tuesday checkouts, directly creating **2,210 delayed deliveries**.
-3. **Chronic Merchant Dispatch Delays (>4.0 Days)**: 21,580 orders suffered from prolonged merchant packaging delays, resulting in **2,564 delayed deliveries** and over **R$ 380,000 in revenue at risk**.
+1. **Rio de Janeiro (RJ) Regional Bottleneck**: 12,330 eligible orders affected, generating **1,664 delayed orders** (`13.50%` delay rate) and **21,380.2 lost delay days**. RJ eligible orders average `3.97` stars vs. `4.16` nationally (`-0.19` stars).
+2. **Weekend Packaging & Dispatch Freeze**: Orders placed on Friday and Saturday (24,193 eligible orders) experience elevated processing latency compared to mid-week checkouts, creating **1,956 delayed deliveries**.
+3. **Chronic Merchant Dispatch Delays (>4.0 Days)**: 24,990 eligible orders suffered from prolonged merchant packaging delays, resulting in **3,516 delayed deliveries** and **R$ 580,679.12 in revenue at risk**.
 
 ---
 
@@ -28,11 +28,11 @@ $$\text{Priority Score} = \frac{\text{Delayed Orders} \times \text{Average Delay
 
 | Rank | Issue ID | Bottleneck Description | Category | Volume Affected | Delayed Orders | Delay Rate (%) | Avg Delay (Days) | Revenue at Risk (BRL) | Priority Score |
 | :---: | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **#1** | `ISSUE-03` | **Chronic Merchant Dispatch Lags (>4 Days)** | Seller Ops | 21,580 | **2,564** | 11.88% | 11.24 | R$ 382,140 | **312.45** |
-| **#2** | `ISSUE-01` | **Rio de Janeiro (RJ) Interstate Transit Congestion** | Regional | 12,852 | **1,713** | 13.33% | 12.82 | R$ 265,490 | **276.10** |
-| **#3** | `ISSUE-02` | **Weekend Warehouse Packaging & Dispatch Freeze** | Operational Timing | 25,016 | **2,210** | 8.83% | 9.85 | R$ 324,800 | **224.20** |
-| **#4** | `ISSUE-05` | **Bahia (BA) Long-Haul Interstate Corridor Bottleneck** | Regional | 3,380 | **534** | 15.80% | 13.45 | R$ 88,240 | **78.90** |
-| **#5** | `ISSUE-04` | **Bulky Freight & Heavy Category Promise Underestimation**| Category/Freight | 2,166 | **378** | 17.45% | 14.18 | R$ 68,900 | **58.60** |
+| **#1** | `ISSUE-03` | **Chronic Merchant Dispatch Lags (>4 Days)** | Seller Ops | 24,990 | **3,516** | 14.07% | 9.41 | R$ 580,679.12 | **405.59** |
+| **#2** | `ISSUE-01` | **Rio de Janeiro (RJ) Interstate Transit Congestion** | Regional | 12,330 | **1,664** | 13.50% | 12.85 | R$ 238,881.29 | **254.63** |
+| **#3** | `ISSUE-02` | **Weekend Warehouse Packaging & Dispatch Freeze** | Operational Timing | 24,193 | **1,956** | 8.08% | 10.06 | R$ 289,455.72 | **203.72** |
+| **#4** | `ISSUE-05` | **Bahia (BA) Long-Haul Interstate Corridor Bottleneck** | Regional | 3,252 | **456** | 14.02% | 11.11 | R$ 71,784.02 | **62.10** |
+| **#5** | `ISSUE-04` | **Bulky Freight & Heavy Category Promise Underestimation**| Category/Freight | 2,063 | **189** | 9.16% | 11.43 | R$ 38,019.25 | **28.28** |
 
 ---
 
@@ -45,7 +45,7 @@ $$\text{Priority Score} = \frac{\text{Delayed Orders} \times \text{Average Delay
   * If merchants with processing $>4.0$ days are held to a strict 48-hour SLA (or capped at the platform median of 2.2 days), **1,240 late deliveries would be avoided annually**, lifting overall OTD from **91.88% to 93.17%**.
 
 ### 2.2 Issue 2: Rio de Janeiro Regional Hub Congestion (Akhila's Investigation)
-* **Empirical Observation**: São Paulo (SP) sellers ship to both SP and RJ. When shipping to SP (Intrastate), delay rate is **5.72%** (median 8.2 days). When shipping to RJ (Interstate), delay rate spikes to **13.33%** (median 15.3 days), despite geographic proximity.
+* **Empirical Observation**: São Paulo (SP) sellers ship to both SP and RJ. When shipping to SP (Intrastate), delay rate is **6.22%** (median 6.57 days; overall SP destination 5.90%). When shipping to RJ (Interstate), delay rate spikes to **15.52%** (median 12.84 days; overall RJ destination 13.50%), despite geographic proximity.
 * **Root Cause**: Carrier line-haul transfers into Rio de Janeiro experience sorting depot bottlenecks and last-mile routing delays in high-density urban areas.
 * **Simulation & Expected Uplift**:
   * Contracting a dedicated local last-mile courier and establishing a cross-docking facility in the RJ metropolitan area can reduce RJ transit latency by 3.5 days, reducing the RJ delay rate to under **7.5%**.
@@ -69,7 +69,7 @@ $$\text{Priority Score} = \frac{\text{Delayed Orders} \times \text{Average Delay
 | Recommendation | Target Segment | Concrete Operational Action | Lead Owner | Expected Primary KPI Uplift |
 | :--- | :--- | :--- | :--- | :--- |
 | **REC-01: Merchant 48-Hour Dispatch SLA** | All Marketplace Sellers | Enforce a 48-hour dispatch requirement. Sellers failing to meet 90% SLA within 30 days receive search ranking de-boosting. | Seller Operations | **+1.29% platform OTD** (avoiding ~1,240 late orders). |
-| **REC-02: Rio de Janeiro Carrier Diversification** | RJ Destination Orders | Onboard a secondary regional carrier specializing in last-mile delivery across Rio de Janeiro; establish local drop-shipping depots. | Logistics Procurement | **RJ Delay Rate cut from 13.3% to <7.5%**. |
+| **REC-02: Rio de Janeiro Carrier Diversification** | RJ Destination Orders | Onboard a secondary regional carrier specializing in last-mile delivery across Rio de Janeiro; establish local drop-shipping depots. | Logistics Procurement | **RJ Delay Rate cut from 13.50% to <7.5%**. |
 | **REC-03: Friday Cut-Off & Weekend Sweep** | Weekend Checkout Cohorts | Implement Friday 2 PM dispatch cut-off; offer subsidized carrier pickups for top merchants on Saturday mornings. | Warehouse Operations | **Weekend processing latency cut by 1.1 days**. |
 | **REC-04: Dynamic Bulky Delivery Buffering** | Furniture & Large Appliances | Adjust checkout estimated delivery date algorithms to include a +4-day transit buffer for parcels $>10\text{ kg}$. | Product / Algorithm Engineering | **Furniture OTD lifted from 81.3% to >92.0%**. |
 

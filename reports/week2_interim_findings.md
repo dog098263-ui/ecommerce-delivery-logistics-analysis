@@ -21,9 +21,9 @@ During Week 2, the team developed a centralized KPI calculation engine and condu
    * **Carrier Transit (Dispatch to Delivery)**: Mean **9.33 days** (Median: 7.10 days), accounting for **74.3%** of total delivery duration.
    * **Weekend Bottleneck**: Orders placed on Friday and Saturday average **3.65 to 3.82 days** in warehouse processing before dispatch—over **30% longer** than mid-week orders (2.78 days on Tuesdays).
 3. **Regional & Distance Disparities**:
-   * **Intrastate (same state)** orders achieve a **94.12% OTD rate** and median delivery time of **7.95 days**.
-   * **Interstate (cross-state)** orders achieve a **90.93% OTD rate** with a median duration of **15.15 days** (nearly double the transit duration) and higher freight charges ($R\$ 21.64$ vs $R\$ 15.38$).
-   * Rio de Janeiro (RJ) represents the largest major urban bottleneck among high-volume states, with a delay rate of **13.33%** (vs. **5.72%** in São Paulo).
+   * **Intrastate (same state)** orders achieve a **93.93% OTD rate** and median delivery time of **6.56 days**.
+   * **Interstate (cross-state)** orders achieve a **90.72% OTD rate** with a median duration of **12.80 days** (nearly double the transit duration) and higher freight charges ($R\$ 26.96$ vs $R\$ 15.46$).
+   * Rio de Janeiro (RJ) represents the largest major urban bottleneck among high-volume states, with a delay rate of **13.50%** (vs. **5.90%** in São Paulo).
 4. **Customer Experience & Rating Decay**:
    * On-time deliveries average **4.29 / 5.0** stars (with only 6.55% 1-star reviews).
    * Delayed deliveries drop precipitously to **2.57 / 5.0** stars, with 1-star reviews surging **7.04× to 46.14%**.
@@ -73,15 +73,15 @@ Comparing orders where origin and destination are within the same state (Intrast
 
 | Corridor Type | Order Volume | Share (%) | Median Duration | OTD Rate (%) | Avg. Freight (BRL) | Avg. Review |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Intrastate (Same State)** | 36,254 | 36.5% | **7.95 days** | **94.12%** | R$ 15.38 | **4.16** |
-| **Interstate (Cross-State)** | 63,187 | 63.5% | **15.15 days** | **90.93%** | R$ 21.64 | **4.05** |
+| **Intrastate (Same State)** | 36,254 | 36.5% | **6.56 days** | **93.93%** | R$ 15.46 | **4.16** |
+| **Interstate (Cross-State)** | 63,187 | 63.5% | **12.80 days** | **90.72%** | R$ 26.96 | **4.05** |
 
 #### State-Level Bottlenecks (Top 5 Volume States):
-* **São Paulo (SP)**: 41,746 orders (42.0% volume) — **94.28% OTD**, 8.76 days avg duration. Efficient intra-state hub.
-* **Rio de Janeiro (RJ)**: 12,852 orders (12.9% volume) — **86.67% OTD**, 15.31 days avg duration. High-risk delivery territory.
-* **Minas Gerais (MG)**: 11,635 orders (11.7% volume) — **94.61% OTD**, 12.01 days avg duration. Consistent performance.
-* **Rio Grande do Sul (RS)**: 5,466 orders (5.5% volume) — **93.17% OTD**, 15.30 days avg duration. Long transit, good reliability.
-* **Bahia (BA)**: 3,380 orders (3.4% volume) — **84.21% OTD**, 18.87 days avg duration. Significant long-haul transit bottleneck.
+* **São Paulo (SP)**: 41,746 orders (`40,427` eligible; 42.0% volume) — **94.10% OTD**, 8.77 days avg duration. Efficient intra-state hub.
+* **Rio de Janeiro (RJ)**: 12,852 orders (`12,330` eligible; 12.9% volume) — **86.50% OTD**, 15.32 days avg duration. High-risk delivery territory.
+* **Minas Gerais (MG)**: 11,635 orders (`11,327` eligible; 11.7% volume) — **94.38% OTD**, 12.02 days avg duration. Consistent performance.
+* **Rio Grande do Sul (RS)**: 5,466 orders (`5,327` eligible; 5.5% volume) — **92.83% OTD**, 15.32 days avg duration. Long transit, good reliability.
+* **Bahia (BA)**: 3,380 orders (`3,252` eligible; 3.4% volume) — **85.98% OTD**, 19.34 days avg duration. Significant long-haul transit bottleneck.
 
 ---
 
@@ -155,6 +155,6 @@ Based on Week 2 findings, the team will investigate the following operational op
 1. **Hypothesis 1 (Weekend Dispatch Protocol)**:
    Introducing a weekend packaging cut-off review or Sunday carrier pickup incentive could shave 1.0–1.5 days off warehouse latency for Friday/Saturday orders.
 2. **Hypothesis 2 (Targeted Carrier Review in Rio de Janeiro)**:
-   RJ delivery delay rates (13.3%) are anomalous relative to nearby SP (5.7%). Investigating local carrier hub distribution and last-mile routing in RJ can identify addressable carrier SLA gaps.
+   RJ delivery delay rates (13.50%) are anomalous relative to nearby SP (5.90%). Investigating local carrier hub distribution and last-mile routing in RJ can identify addressable carrier SLA gaps.
 3. **Hypothesis 3 (Dynamic Promised Delivery Windows for Bulky Goods)**:
    Heavy furniture categories have unrealistic estimated delivery dates that lead to 18%+ delay rates despite predictable long-haul transit times. Adjusting promised delivery algorithms for bulky freight will reduce customer friction.

@@ -29,7 +29,7 @@ def compute_prioritized_issues(project_root: str):
             "mask": (valid["customer_state"] == "RJ"),
             "root_cause": "Last-mile courier fragmentation and carrier depot backlogs in metropolitan Rio de Janeiro.",
             "operational_action": "Contract secondary local carrier; establish regional distribution buffer hub in RJ.",
-            "kpi_target": "Reduce RJ delay rate from 13.3% to <7.5%; improve RJ mean rating from 3.88 to 4.15."
+            "kpi_target": "Reduce RJ delay rate from 13.50% to <7.5%; improve RJ mean rating from 3.97 to 4.15."
         },
         {
             "id": "ISSUE-02",
@@ -65,7 +65,7 @@ def compute_prioritized_issues(project_root: str):
             "mask": (valid["customer_state"] == "BA"),
             "root_cause": "Excessive transit distance (>1,500 km) from Southeast sellers with intermediate sorting hub delays.",
             "operational_action": "Route consolidation and line-haul direct injection to Salvador sorting center.",
-            "kpi_target": "Reduce Bahia median transit time from 18.9 days to <14 days; improve OTD from 84.2% to >90%."
+            "kpi_target": "Reduce Bahia mean delivery time from 19.34 days to <14 days; improve OTD from 85.98% to >90%."
         }
     ]
 
