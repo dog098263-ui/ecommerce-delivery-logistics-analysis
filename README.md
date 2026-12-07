@@ -28,10 +28,15 @@ ecommerce_logistics_analysis/
 │   ├── interim/            # Cleaned, standardized, and SQLite-indexed tables
 │   └── processed/          # Final analytical datasets optimized for reporting/BI
 ├── notebooks/
-│   └── 01_data_ingestion_and_eda.ipynb   # Week 1 data ingestion, audit, & EDA
+│   ├── 01_data_ingestion_and_eda.ipynb          # Week 1 data ingestion, audit, & EDA
+│   ├── 02_regional_analysis.ipynb               # Week 2 regional corridors & distance bands
+│   └── 03_regional_rootcause_analysis.ipynb     # Week 3 RJ/BA root-cause deep dive
 ├── src/
 │   ├── __init__.py
-│   ├── ingest_and_clean.py # Modular ETL & cleaning pipeline
+│   ├── download_data.py       # Downloads raw Olist CSVs
+│   ├── ingest_and_clean.py    # Modular ETL & cleaning pipeline
+│   ├── kpis.py                # Reusable KPI engine
+│   ├── build_notebook.py      # Generates notebook 01
 │   └── generate_eda_charts.py # Chart generation script
 ├── reports/
 │   ├── data_dictionary.md  # Detailed schema, field definitions, data types
@@ -69,6 +74,7 @@ This project utilizes the **Olist Brazilian E-Commerce Public Dataset**, coverin
   * Segment performance across states, carriers, and categories.
 * **Week 3: Deeper Analysis & Operational Opportunity Assessment**
   * Drill down into route distance bands, warehouse processing bottlenecks, and customer rating degradation curves.
+    * Regional root-cause analysis of the Rio de Janeiro and Bahia delay bottlenecks: identical-origin transit comparison, freight cost elasticity by distance band, and a micro-fulfilment hub simulation (`notebooks/03_regional_rootcause_analysis.ipynb`, `reports/figures/high_risk_corridors_deepdive.png`).
 * **Week 4: Power BI Dashboard, Reporting & Presentation**
   * Interactive Power BI / Tableau dashboard with drill-down filters and executive summary report.
 
@@ -102,4 +108,4 @@ This project utilizes the **Olist Brazilian E-Commerce Public Dataset**, coverin
    ```
 
 3. **Explore Notebooks**:
-   Open `notebooks/01_data_ingestion_and_eda.ipynb` in your preferred Jupyter/IDE environment.
+   Open `notebooks/01_data_ingestion_and_eda.ipynb`, `02_regional_analysis.ipynb` and `03_regional_rootcause_analysis.ipynb` in your preferred Jupyter/IDE environment.
